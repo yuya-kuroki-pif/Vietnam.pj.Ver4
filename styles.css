@@ -3552,3 +3552,19 @@ input[type="time"]::-webkit-date-and-time-value {
 /* シフト表: 予約台帳の予約組数・人数行 */
 .sg-sum-row.sg-resv-row td { background: #eef6ff; }
 .sg-sum-row.sg-resv-row td.sg-resv-upcoming { color: #1d4ed8; font-weight: 600; }
+
+/* ログイン */
+.login-modal { z-index: 400; }
+.login-backdrop { position: absolute; inset: 0; background: var(--bg); }
+.login-hint { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+.login-error { min-height: 20px; margin: 6px 0; font-size: 14px; color: var(--danger); }
+.drawer-logout {
+  margin: 16px 20px;
+  padding: 10px 0;
+  background: none;
+  border: none;
+  text-align: left;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+}
