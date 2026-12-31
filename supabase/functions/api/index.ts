@@ -977,6 +977,7 @@ async function _ensureInMaster(table: "stores" | "vendors", name: string) {
 }
 
 // 在庫マスタへの自動反映 (food/drink のみ)
+// unitPrice は税抜。棚卸の評価単価になるため、仕入 (税抜) と基準をそろえる。
 async function _upsertInventoryItem(
   store: string, category: string, productName: string,
   unit: string, unitPrice: number, vendor: string,
@@ -1046,7 +1047,7 @@ async function registerPurchase(body: Row) {
     str(body.category),
     productName,
     "",
-    _toNum(body.unitPrice) * (1 + _toNum(body.taxRate) / 100),
+    _toNum(body.unitPrice),
     vendor,
   );
   return { success: true };
@@ -1090,7 +1091,7 @@ async function registerPurchaseBatch(body: Row) {
       note: str(item.note),
       createdAt: nowIso(),
     });
-    invUpdates.push([category, productName, unitPrice * (1 + taxRate / 100), vendor]);
+    invUpdates.push([category, productName, unitPrice, vendor]);
     inserted += 1;
   }
   if (toInsert.length) {
@@ -2003,8 +2004,7 @@ async function getDashboard(body: Row) {
   // 棚卸ベースの使用高: 当月使用高 = 前月棚卸高 + 当月仕入れ - 当月棚卸高
   // ※ 前月・当月の両方の棚卸がある区分だけ適用する。片方だけだと
   //    「前月在庫を全額消費」「当月在庫分だけ過小」になり月中の数字が崩れるため。
-  // ※ 棚卸金額は在庫マスタの前回単価 (税込) ベース。仕入は税抜なので厳密には数%ずれる
-  //    (要改善: 棚卸側も税抜単価で評価する)。
+  // ※ 棚卸金額は在庫マスタの前回単価 (税抜) ベースで、仕入 (税抜) と基準は同じ。
   const stRows = await fetchAll("stocktakes", (q) =>
     q.eq("store", store).in("yearMonth", [yearMonth, prevYM]));
   const prevStock = { food: 0, drink: 0 };
