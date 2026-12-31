@@ -38,8 +38,10 @@ STATE = os.path.join(HERE, "state.json")
 LOG_DIR = os.path.join(HERE, "log")
 DELTA_LOG_URL = "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/deltaLog.json"
 OSV_QUERY_URL = "https://api.osv.dev/v1/query"
-UA = "vietnam-pj-security-watch/1.0 (+github.com/yuya-kuroki-pif/Vietnam.pj.Ver4)"
-MAX_RECORDS = 6000   # 1 回の実行で読む CVE レコード数の上限 (初回の遡り過ぎ防止)
+UA = "security-watch/1.1"
+FETCH_BUDGET_SEC = 20 * 60   # CVE レコード取得に使う時間の上限。読み切れない分は state.json の pending に残し次回読む
+MAX_TRIES = 14               # 取得に失敗した CVE を何回の実行まで再試行するか
+OVERLAP = timedelta(hours=6)  # deltaLog の反映遅れで境目の CVE を落とさないよう、前回実行より余分に遡る幅
 JST = timezone(timedelta(hours=9))
 
 
@@ -78,13 +80,18 @@ def cve_fields(rec):
     adps = cont.get("adp", []) or []
 
     vendors, products, cpes = set(), set(), set()
+    no_vendor = set()   # ベンダー欄が空か "n/a" の製品 (PostgreSQL 公式の CVE は vendor が "n/a")
     for src in [cna] + adps:
         for a in src.get("affected", []) or []:
-            if a.get("vendor"):
-                vendors.add(str(a["vendor"]))
+            vendor = str(a.get("vendor") or "").strip()
+            has_vendor = vendor.lower() not in ("", "n/a")
+            if has_vendor:
+                vendors.add(vendor)
             for k in ("product", "packageName", "collectionURL", "repo"):
                 if a.get(k):
                     products.add(str(a[k]))
+                    if not has_vendor:
+                        no_vendor.add(str(a[k]))
             for c in a.get("cpes", []) or []:
                 cpes.add(str(c))
         for app in src.get("cpeApplicability", []) or []:
@@ -125,6 +132,7 @@ def cve_fields(rec):
         "published": str(meta.get("datePublished", ""))[:10],
         "updated": str(meta.get("dateUpdated", ""))[:19],
         "vendors": sorted(vendors), "products": sorted(products), "cpes": sorted(cpes),
+        "no_vendor": sorted(no_vendor),
         "title": title, "desc": desc, "score": score, "vector": vector, "severity": sev, "kev": kev,
         "assigner": str(meta.get("assignerShortName", "")),
     }
@@ -156,7 +164,8 @@ def match_item(f, item):
         return "strong", f"cpe={cpe_hit}"
     if vend and prod:
         return "strong", f"vendor={vend} product={prod}"
-    if prod and not f["vendors"]:
+    prod = any_match(item.get("product", []), f["no_vendor"])
+    if prod:
         return "strong", f"product={prod}"
     # ベンダーだけの一致は採用しない (Google / GitHub など大手ベンダーの無関係な製品でノイズになる)。
     # ベンダー名が特有のもの (supabase) は text キーワードで拾う。
@@ -164,6 +173,61 @@ def match_item(f, item):
     if txt:
         return "weak", "text keyword"
     return None, ""
+
+
+def best_match(f, items):
+    """1 CVE に付ける監視対象を 1 つ選ぶ。strong を優先し、同じ強さなら台帳の順。"""
+    weak = None
+    for item in items:
+        strength, reason = match_item(f, item)
+        if strength == "strong":
+            return item, strength, reason
+        if strength and weak is None:
+            weak = (item, strength, reason)
+    return weak
+
+
+# ---------------------------------------------------------------- CVE レコードの取得
+def collect_targets(delta, since, pending):
+    """deltaLog の since 以降の変更と、前回までに読めなかった分 (pending) を合わせて返す。"""
+    targets = {cid: dict(p) for cid, p in pending.items()}
+    for e in delta:
+        if str(e.get("fetchTime", "")) < since:
+            continue
+        for k in ("new", "updated"):
+            for x in e.get(k, []) or []:
+                cid = x.get("cveId")
+                if cid and x.get("githubLink"):
+                    targets.setdefault(cid, {"tries": 0})["url"] = x["githubLink"]
+    return targets
+
+
+def fetch_records(targets, budget=FETCH_BUDGET_SEC):
+    """全件を読む。(読めたレコード, 次回に回す pending, 再試行をやめた CVE) を返す。"""
+    deadline = time.monotonic() + budget
+
+    def fetch(cid):
+        if time.monotonic() > deadline:
+            return cid, None, False
+        try:
+            rec = http_json(targets[cid]["url"], timeout=60)
+            return cid, (cve_fields(rec) if rec else None), True
+        except Exception as ex:  # noqa: BLE001
+            print(f"[cve] {cid}: {ex}")
+            return cid, None, True
+
+    fetched, pending, gave_up = {}, {}, []
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        for cid, f, tried in pool.map(fetch, sorted(targets)):
+            if f is not None:
+                fetched[cid] = f
+                continue
+            tries = targets[cid]["tries"] + (1 if tried else 0)
+            if tries >= MAX_TRIES:
+                gave_up.append(cid)
+            else:
+                pending[cid] = {"url": targets[cid]["url"], "tries": tries}
+    return fetched, pending, gave_up
 
 
 # ---------------------------------------------------------------- OSV
@@ -251,64 +315,47 @@ def main():
     print(f"[run] since={since} items={len(items)}")
 
     # ---- 1. cvelistV5 deltaLog → 変更 CVE
-    delta = http_json(DELTA_LOG_URL, timeout=120) or []
-    changed = {}
-    for e in delta:
-        if str(e.get("fetchTime", "")) < since:
-            continue
-        for k in ("new", "updated"):
-            for x in e.get(k, []) or []:
-                cid = x.get("cveId")
-                if cid and x.get("githubLink"):
-                    changed[cid] = x["githubLink"]
-    ids = sorted(changed)
-    print(f"[cve] changed records: {len(ids)}")
-    if len(ids) > MAX_RECORDS:
-        print(f"[cve] too many ({len(ids)}), truncating to {MAX_RECORDS}")
-        ids = ids[-MAX_RECORDS:]
-
-    def fetch(cid):
-        try:
-            rec = http_json(changed[cid], timeout=60)
-            return cid, (cve_fields(rec) if rec else None)
-        except Exception as ex:  # noqa: BLE001
-            return cid, {"error": str(ex)}
-    fetched, errors = {}, 0
-    with ThreadPoolExecutor(max_workers=12) as pool:
-        for cid, f in pool.map(fetch, ids):
-            if f is None:
-                continue
-            if "error" in f:
-                errors += 1
-                continue
-            fetched[cid] = f
-    print(f"[cve] fetched={len(fetched)} errors={errors}")
+    delta = http_json(DELTA_LOG_URL, timeout=120)
+    if not delta:
+        # 0 件として進めると、この期間の変更を二度と確認しなくなるため失敗させる (state は更新されない)
+        raise RuntimeError("deltaLog.json を取得できませんでした")
+    since_ov = (datetime.fromisoformat(since) - OVERLAP).isoformat()
+    oldest = min(str(e.get("fetchTime", "")) for e in delta)
+    gap = oldest if oldest > since else ""
+    targets = collect_targets(delta, since_ov, state.get("pending", {}))
+    print(f"[cve] changed records: {len(targets)} (前回からの持ち越し {len(state.get('pending', {}))})")
+    fetched, pending, gave_up = fetch_records(targets)
+    print(f"[cve] fetched={len(fetched)} pending={len(pending)} gave_up={len(gave_up)}")
 
     findings = []   # dict(kind, item, cve, strength, reason, level)
     for cid, f in fetched.items():
         if f["state"].upper() == "REJECTED":
             continue
-        for item in items:
-            strength, reason = match_item(f, item)
-            if not strength:
-                continue
-            min_score = float(item.get("minScore", default_min))
-            urgent = f["kev"] or (f["score"] is not None and f["score"] >= min_score)
-            level = "要対応" if (urgent and strength == "strong") else "情報"
-            findings.append({"kind": "cve", "item": item, "f": f, "strength": strength, "reason": reason, "level": level})
-            break  # 1 CVE は最初に一致した対象に付ける
+        hit = best_match(f, items)
+        if not hit:
+            continue
+        item, strength, reason = hit
+        min_score = float(item.get("minScore", default_min))
+        urgent = f["kev"] or (f["score"] is not None and f["score"] >= min_score)
+        level = "要対応" if (urgent and strength == "strong") else "情報"
+        findings.append({"kind": "cve", "item": item, "f": f, "strength": strength, "reason": reason, "level": level})
 
     # ---- 2. OSV (npm パッケージ)
     osv_findings = []
+    osv_since = state.get("osvSince", {})   # 取得に失敗したパッケージだけ、次回も失敗前の時点から確認する
+    osv_failed = []
     for item in items:
         for pkg in item.get("osv", []) or []:
             try:
                 vulns = osv_vulns(pkg["ecosystem"], pkg["name"])
             except Exception as ex:  # noqa: BLE001
                 print(f"[osv] {pkg['name']}: {ex}")
+                osv_failed.append(pkg["name"])
+                osv_since.setdefault(pkg["name"], since)
                 continue
+            pkg_since = osv_since.pop(pkg["name"], since)
             for v in vulns:
-                if v["modified"] and v["modified"] < since[:19]:
+                if v["modified"] and v["modified"] < pkg_since[:19]:
                     continue
                 level = "要対応" if v["severity"].upper() in ("HIGH", "CRITICAL") else "情報"
                 osv_findings.append({"kind": "osv", "item": item, "pkg": pkg, "v": v, "level": level})
@@ -336,8 +383,17 @@ def main():
     # ---- 4. レポート本文
     today = now.astimezone(JST).strftime("%Y-%m-%d %H:%M JST")
     lines = [f"# セキュリティ監視 {today}", "",
-             f"- 対象期間: {since[:19]}Z 以降 / 変更 CVE {len(ids)} 件を照合",
-             f"- 新規検知: 要対応 {urgent_n} 件 / 情報 {info_n} 件", ""]
+             f"- 対象期間: {since[:19]}Z 以降 / 変更 CVE {len(fetched)} 件を照合",
+             f"- 新規検知: 要対応 {urgent_n} 件 / 情報 {info_n} 件"]
+    if pending:
+        lines.append(f"- 未確認: CVE {len(pending)} 件を読めなかったため、次回の実行で確認します")
+    if gave_up:
+        lines.append(f"- **確認できず**: {MAX_TRIES} 回試しても読めなかった CVE: {', '.join(gave_up)}")
+    if gap:
+        lines.append(f"- **空白期間**: 配信元の変更履歴が {gap[:19]}Z 以降しか残っておらず、それ以前の変更は確認できていません")
+    if osv_failed:
+        lines.append(f"- **OSV 取得失敗**: {', '.join(osv_failed)} (次回、今回の期間も含めて確認します)")
+    lines.append("")
     def fmt_cve(x):
         f, it = x["f"], x["item"]
         sc = f"CVSS {f['score']:.1f}" if f["score"] is not None else "CVSS 未評価"
@@ -373,7 +429,7 @@ def main():
     # ---- 5. Issue + メール (新規検知があるときだけ)
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     token = os.environ.get("GITHUB_TOKEN", "")
-    issue_url = None
+    issue_url, mailed = None, False
     if new_f or new_o:
         title = f"[security-watch] 要対応 {urgent_n} 件 / 情報 {info_n} 件 ({now.astimezone(JST).strftime('%Y-%m-%d')})"
         try:
@@ -384,9 +440,13 @@ def main():
         subject = f"[Vietnam.pj セキュリティ監視] 要対応 {urgent_n} 件 / 情報 {info_n} 件 ({now.astimezone(JST).strftime('%m/%d')})"
         body = report + ("\n\nGitHub Issue: " + issue_url if issue_url else "")
         try:
-            send_mail(subject, body)
+            mailed = send_mail(subject, body)
         except Exception as ex:  # noqa: BLE001
             print(f"[mail] failed: {ex}")
+
+        if not issue_url and not mailed:
+            print("[notify] Issue もメールも送れなかったため記録を更新せず終了します (次回あらためて確認・通知します)")
+            return 1
 
     # ---- 6. ログと state
     os.makedirs(LOG_DIR, exist_ok=True)
@@ -394,8 +454,9 @@ def main():
     with open(logp, "a", encoding="utf-8") as fh:
         fh.write(report + (f"\nIssue: {issue_url}\n" if issue_url else "") + "\n---\n\n")
     state["lastRun"] = now.isoformat()
-    # 90 日以上更新されていない既知エントリは捨てる (肥大化防止)
     state["known"] = known
+    state["pending"] = pending
+    state["osvSince"] = osv_since
     state["lastRunHuman"] = today
     json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return 0
