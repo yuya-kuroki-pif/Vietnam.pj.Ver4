@@ -62,25 +62,28 @@
   - Attendance シートの name/role は列ズレ(F/G列)していたが位置ベースで回収。
   - シート内で id が重複していた打刻2件は新しい id を採番して補完。
   - AttendanceLog シートは自動計算の帳票のため移行対象外 (アプリが再計算する)。
-  - 注意: ユーザー2名 (Nguyễn Đức Thắng / Nguyễn Thị Hồng Nga) の所属店舗が
-    "0" のまま (旧データ由来の入力ミス)。マスタ画面で修正推奨。
+  - 注意: 所属店舗が "0" のままの従業員がいる (旧データ由来の入力ミス)。マスタ画面で修正推奨。
 
 ----------------------------------------------------------
 4.5 スプレッドシートへの自動転記 (ミラー/バックアップ)
 ----------------------------------------------------------
-  Supabase の全データを Google スプレッドシートへ定期転記できる。
+  Supabase のデータを Google スプレッドシートへ 1 時間ごとに転記する
+  (Edge Function "sheet-export"。渡す列は handler.ts の許可リストで決める。
+   パスワード・口座・身分証番号は渡さず、シートでは空欄になる)。
   手順は `SyncScript.gs` のファイル冒頭コメントを参照:
     1) 新しいスプレッドシートを作成 (旧「Vietnam勤怠DB」は使わない)
     2) 拡張機能 → Apps Script に SyncScript.gs を貼り付け
-    3) EXPORT_TOKEN を設定 (トークンはリポジトリに含めない。管理者に確認)
-    4) syncAll を一度実行 → setupTrigger で6時間ごとの自動同期を開始
+    3) 鍵 SYNC_KEY (32 文字以上) を Supabase の Secrets と、Apps Script の
+       スクリプト プロパティの両方に登録 (リポジトリやコードには書かない)
+    4) syncAll を一度実行 → setupTrigger で1時間ごとの自動同期を開始
   ミラーは読み取り専用。シートを編集しても Supabase には反映されない。
 
 ----------------------------------------------------------
-4b. 予約台帳 (yoyaku-daicho) の DB 統合 (2026-10-13)
+4b. 予約台帳 (yoyaku-daicho) の DB 統合 (2026-10-13 着手、未完了)
 ----------------------------------------------------------
-  - 予約台帳 (GitHub: yuya-kuroki-pif/yoyaku-daicho、Firebase Hosting) の DB を本プロジェクトに統合。
-    旧プロジェクト rlzltklfclzakcmpctga は読み取り専用のバックアップ。
+  - 予約台帳 (GitHub: yuya-kuroki-pif/yoyaku-daicho、Firebase Hosting) の DB を本プロジェクトに
+    写したが、切り替えは済んでいない。予約台帳は今も元のプロジェクト rlzltklfclzakcmpctga を使っている。
+    本プロジェクトの yoyaku_* は 2026-10-12 時点の写しで、画面の予約欄にもその日付を出している。
   - テーブル (すべて yoyaku_ 接頭辞): yoyaku_stores / yoyaku_reservations / yoyaku_events /
     yoyaku_store_members / yoyaku_ai_usage / yoyaku_google_cache / yoyaku_google_usage。
     RPC 関数 booking_* / booking_track / ai_join_store は台帳アプリがそのまま呼ぶ。

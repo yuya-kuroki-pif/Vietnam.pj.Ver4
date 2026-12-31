@@ -497,9 +497,9 @@ const I18N = {
     sgDiffRow: "Chênh lệch",
     sgLaborRateRow: "Tỷ lệ chi phí NC",
     sgSalesPerHourRow: "Doanh thu / giờ công",
-    sgResvGroupsRow: "Đặt bàn (nhóm)",
-    sgResvPersonsRow: "Đặt bàn (khách)",
-    dashResvTitle: "Đặt bàn (sổ đặt bàn)",
+    sgResvGroupsRow: "Đặt bàn (nhóm, đến 12/10/2026)",
+    sgResvPersonsRow: "Đặt bàn (khách, đến 12/10/2026)",
+    dashResvTitle: "Đặt bàn (dữ liệu đến 12/10/2026)",
     dashResvVisited: "Đã đến (nhóm / khách)",
     dashResvBooked: "Trong đó đặt trước",
     dashResvWalkIn: "Trong đó khách vãng lai",
@@ -972,9 +972,9 @@ const I18N = {
     sgDiffRow: "差異",
     sgLaborRateRow: "人件費率",
     sgSalesPerHourRow: "人時売上高",
-    sgResvGroupsRow: "予約組数",
-    sgResvPersonsRow: "予約人数",
-    dashResvTitle: "予約（予約台帳）",
+    sgResvGroupsRow: "予約組数（2026-10-12 時点）",
+    sgResvPersonsRow: "予約人数（2026-10-12 時点）",
+    dashResvTitle: "予約（2026-10-12 時点）",
     dashResvVisited: "来店（組 / 人）",
     dashResvBooked: "うち事前予約",
     dashResvWalkIn: "うちウォークイン",
@@ -1704,8 +1704,8 @@ function renderSgModalPatterns() {
     b.type = "button";
     b.className = "sg-pattern-btn";
     b.innerHTML =
-      `<span class="sg-dot" style="background:${p.color}"></span>` +
-      `${p.name}<span class="sg-pattern-time">${p.startTime}-${p.endTime}</span>`;
+      `<span class="sg-dot" style="background:${escapeHtml(p.color)}"></span>` +
+      `${escapeHtml(p.name)}<span class="sg-pattern-time">${escapeHtml(p.startTime)}-${escapeHtml(p.endTime)}</span>`;
     b.addEventListener("click", () => sgRegister(p.startTime, p.endTime));
     root.appendChild(b);
   });
@@ -2484,7 +2484,7 @@ function renderPatternGrid() {
     btn.style.setProperty("--pat-color", p.color);
     btn.innerHTML = `
       <div class="pattern-card-name">${escapeHtml(p.name)}</div>
-      <div class="pattern-card-time">${p.startTime} - ${p.endTime}</div>
+      <div class="pattern-card-time">${escapeHtml(p.startTime)} - ${escapeHtml(p.endTime)}</div>
     `;
     btn.addEventListener("click", () => {
       modalPatternId = p.id;

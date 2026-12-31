@@ -19,8 +19,8 @@
  *     ※ 旧「Vietnam勤怠DB」には絶対にバインドしないこと。
  *       タブが同名のため旧データが上書き消去されます。
  *  2. 拡張機能 → Apps Script を開き、このファイルの内容を貼り付け
- *  3. 下の EXPORT_TOKEN にトークンを貼る (別途共有された値。
- *     セキュリティのためこのファイルには含めていません)
+ *  3. 「プロジェクトの設定」→「スクリプト プロパティ」に SYNC_KEY を追加
+ *     (値は Supabase Secrets の SYNC_KEY と同じもの。このファイルには書かない)
  *  4. エディタで関数 `syncAll` を選んで一度実行 (初回は権限承認)
  *     → シートに全テーブルが転記されることを確認
  *  5. 関数 `setupTrigger` を一度実行
@@ -32,11 +32,15 @@
  */
 
 // ---- 接続設定 -------------------------------------------------
-var EXPORT_URL = "https://yczwdkkuaitlbvtskmsf.supabase.co/functions/v1/import-tmp";
+var EXPORT_URL = "https://yczwdkkuaitlbvtskmsf.supabase.co/functions/v1/sheet-export";
 var API_URL    = "https://yczwdkkuaitlbvtskmsf.supabase.co/functions/v1/api";
 
-// エクスポートAPIのアクセストークン。リポジトリには含めないこと。
-var EXPORT_TOKEN = "PASTE_TOKEN_HERE";
+// 転記用の鍵。スクリプト プロパティから読む (コードには書かない)。
+function syncKey_() {
+  var key = PropertiesService.getScriptProperties().getProperty("SYNC_KEY");
+  if (!key) throw new Error("スクリプト プロパティ SYNC_KEY を設定してください");
+  return key;
+}
 
 // 自動同期の間隔 (時間)。1, 2, 4, 6, 8, 12 のいずれか。
 var SYNC_INTERVAL_HOURS = 1;
@@ -108,9 +112,6 @@ var TABLES = [
 // メイン: 全テーブルを転記
 // ============================================================
 function syncAll() {
-  if (!EXPORT_TOKEN || EXPORT_TOKEN.indexOf("PASTE_") === 0) {
-    throw new Error("EXPORT_TOKEN を設定してください (別途共有されたトークン)");
-  }
   var results = [];
   var startedAt = new Date();
 
@@ -139,30 +140,30 @@ function syncAll() {
   Logger.log("Sync done: " + JSON.stringify(results));
 }
 
-// ---- Supabase エクスポートAPI --------------------------------
-function fetchExport_(table) {
-  var res = UrlFetchApp.fetch(EXPORT_URL, {
+// ---- Supabase の呼び出し --------------------------------------
+// 失敗を空データとしてシートに書かないよう、成功以外は必ず例外にする。
+function post_(url, payload, label) {
+  var res = UrlFetchApp.fetch(url, {
     method: "post",
     contentType: "application/json",
-    payload: JSON.stringify({ token: EXPORT_TOKEN, table: table }),
-    muteHttpExceptions: true,
-  });
-  if (res.getResponseCode() !== 200) {
-    throw new Error(table + ": HTTP " + res.getResponseCode());
-  }
-  var body = JSON.parse(res.getContentText());
-  if (!body.success) throw new Error(table + ": " + body.message);
-  return body.rows || [];
-}
-
-function fetchApi_(payload) {
-  var res = UrlFetchApp.fetch(API_URL, {
-    method: "post",
-    contentType: "application/json",
+    headers: { "x-sync-key": syncKey_() },
     payload: JSON.stringify(payload),
     muteHttpExceptions: true,
   });
-  return JSON.parse(res.getContentText());
+  if (res.getResponseCode() !== 200) {
+    throw new Error(label + ": HTTP " + res.getResponseCode());
+  }
+  var body = JSON.parse(res.getContentText());
+  if (!body.success) throw new Error(label + ": " + body.message);
+  return body;
+}
+
+function fetchExport_(table) {
+  return post_(EXPORT_URL, { table: table }, table).rows || [];
+}
+
+function fetchApi_(payload) {
+  return post_(API_URL, payload, payload.action);
 }
 
 // ---- ポジションマスタ -----------------------------------------

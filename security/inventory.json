@@ -17,7 +17,7 @@
       "vendor": ["^supabase$"],
       "product": ["postgrest", "gotrue", "^auth$", "supabase-auth", "realtime", "storage-api", "supavisor", "edge-runtime", "^supabase$", "postgres-meta", "studio"],
       "text": ["\\bsupabase\\b"],
-      "inUse": "プロジェクト vietnam-kintai (yczwdkkuaitlbvtskmsf, 東京)。旧 予約台帳プロジェクト rlzltklfclzakcmpctga はバックアップのみ",
+      "inUse": "プロジェクト vietnam-kintai (yczwdkkuaitlbvtskmsf, 東京)。予約台帳は別プロジェクト rlzltklfclzakcmpctga (東京) を使用中",
       "action": "Supabase ダッシュボード → Project Settings → Infrastructure でサービスのバージョンとパッチ適用状況を確認。必要なら Supabase の通知に従って再起動/アップグレード。"
     },
     {
