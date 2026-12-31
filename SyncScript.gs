@@ -155,7 +155,27 @@ function fetchExport_(table) {
   return body.rows || [];
 }
 
+// API のログイン。スクリプト プロパティ API_PASSCODE にスタッフ用パスコードを
+// 設定しておく (Apps Script → プロジェクトの設定 → スクリプト プロパティ)。
+var apiToken_ = "";
+function loginApi_() {
+  var passcode = PropertiesService.getScriptProperties().getProperty("API_PASSCODE");
+  if (!passcode) throw new Error("スクリプト プロパティ API_PASSCODE を設定してください");
+  var r = postApi_({ action: "authLogin", passcode: passcode });
+  if (!r.success) throw new Error("API ログイン失敗: " + r.message);
+  apiToken_ = r.token;
+}
+
+// 失敗を空データとして書き込まないよう、success でなければ例外にする
 function fetchApi_(payload) {
+  if (!apiToken_) loginApi_();
+  payload.authToken = apiToken_;
+  var r = postApi_(payload);
+  if (!r.success) throw new Error(payload.action + ": " + r.message);
+  return r;
+}
+
+function postApi_(payload) {
   var res = UrlFetchApp.fetch(API_URL, {
     method: "post",
     contentType: "application/json",

@@ -36,9 +36,16 @@
 ----------------------------------------------------------
   - URL: https://yczwdkkuaitlbvtskmsf.supabase.co/functions/v1/api
   - フロントは旧GASと同じ { action, ...payload } POST 形式で呼ぶ (完全互換)。
-  - JWT検証は無効 (キオスク端末からログイン無しで叩くため。旧GASの
-    「全員アクセス可」デプロイと同じセキュリティモデル)。
-  - コードを更新したら supabase/functions/api/index.ts を編集し、
+  - Supabase の JWT 検証は無効。代わりに API 側で共通パスコードのログインを確認する
+    (supabase/functions/api/auth.ts)。
+      スタッフ用: 打刻・シフト・取引など。90 日有効で、端末に残る。
+      管理者用  : 上記に加え、従業員マスタ・勤怠集計・人件費見込。12 時間有効で、
+                  タブ (アプリ) を閉じると消える。
+    Dashboard → Edge Functions → Secrets に次の 3 つが必要。未設定だと全員が拒否される。
+      AUTH_SECRET (ランダム 32 文字以上) / AUTH_STAFF_PASSCODE / AUTH_ADMIN_PASSCODE
+      (どちらも 12 文字以上で、別々の値)
+    パスコードを変えると、そのパスコードでログイン済みの端末はすべてログアウトされる。
+  - コードを更新したら supabase/functions/api/ (index.ts と auth.ts) を編集し、
     Supabase ダッシュボード or CLI (supabase functions deploy api) or
     Claude Code (MCP) で再デプロイする。
 
@@ -46,11 +53,30 @@
 3. フロントエンド
 ----------------------------------------------------------
   - app.js 先頭の API_URL に上記 Edge Function の URL を設定済み。
-  - index.html をブラウザで開くだけで動作 (キオスク型UI・ログイン不要)。
+  - index.html をブラウザで開き、パスコードでログインすると使える (キオスク型UI)。
   - PWA: service_worker.js が code assets を network-first で配信するので、
     デプロイ後はページを一度リロードすれば最新版に切り替わる。
     ※ 移行直後はキオスク端末で必ず1回リロードすること
       (リロード前の端末は旧GAS=スプレッドシートに書き込んでしまう)。
+
+----------------------------------------------------------
+3b. Cloudflare での配信 (GitHub Pages の代わり)
+----------------------------------------------------------
+  - 配信: npx wrangler@4 deploy
+    → https://vietnam-kintai.pay-it-forward.workers.dev
+    cloudflare/build.mjs が画面に必要なファイルだけを dist/ に集めて配信する。
+    画面のファイルを増やしたら、build.mjs の FILES にも追加すること。
+  - 接続先を別の Supabase にする場合は、環境変数 API_URL を付けて実行する。
+  - 自動配信ではない。画面を更新したら上のコマンドを実行する。
+
+  ログイン確認を本番に入れる順番 (逆にすると打刻できない時間ができる):
+    1) Supabase の Secrets に AUTH_* を 3 つ設定
+    2) 新しい画面を配信し、全端末でリロード
+    3) Edge Function "api" を再デプロイ → 各端末でパスコードを入力
+    4) スプレッドシート転記の Apps Script を最新の SyncScript.gs に貼り替え
+       (EXPORT_TOKEN は今の値を残す)、スクリプト プロパティ API_PASSCODE に
+       スタッフ用パスコードを設定
+    ※ 2 と 3 の間は、マスタ画面のユーザー一覧だけ空になる。続けて行うこと。
 
 ----------------------------------------------------------
 4. データ移行の記録 (2026-09-02)
@@ -72,7 +98,8 @@
   手順は `SyncScript.gs` のファイル冒頭コメントを参照:
     1) 新しいスプレッドシートを作成 (旧「Vietnam勤怠DB」は使わない)
     2) 拡張機能 → Apps Script に SyncScript.gs を貼り付け
-    3) EXPORT_TOKEN を設定 (トークンはリポジトリに含めない。管理者に確認)
+    3) EXPORT_TOKEN を設定 (トークンはリポジトリに含めない。管理者に確認)、
+       スクリプト プロパティ API_PASSCODE にスタッフ用パスコードを設定
     4) syncAll を一度実行 → setupTrigger で6時間ごとの自動同期を開始
   ミラーは読み取り専用。シートを編集しても Supabase には反映されない。
 

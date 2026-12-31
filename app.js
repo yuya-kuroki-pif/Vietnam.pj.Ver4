@@ -173,6 +173,16 @@ const I18N = {
     menuRegister: "Đăng ký người dùng",
     menuTransaction: "Đăng ký giao dịch",
     menuMaster: "Dữ liệu chính",
+    authTitle: "Đăng nhập",
+    authHint: "Nhập mã truy cập của cửa hàng.",
+    authAdminTitle: "Xác nhận quản lý",
+    authAdminHint: "Màn hình này có thông tin cá nhân. Nhập mã dành cho quản lý.",
+    authPasscode: "Mã truy cập",
+    authSubmit: "Đăng nhập",
+    authWrong: "Mã truy cập không đúng",
+    authNeedAdminCode: "Cần mã dành cho quản lý",
+    authAdminOnly: "Chỉ quản lý mới dùng được",
+    authLogout: "Đăng xuất",
     masterTitle: "Dữ liệu chính",
     masterTabStore: "Cửa hàng",
     masterTabVendor: "Nhà cung cấp",
@@ -647,6 +657,16 @@ const I18N = {
     menuRegister: "ユーザー登録",
     menuTransaction: "取引登録",
     menuMaster: "マスタ登録",
+    authTitle: "ログイン",
+    authHint: "店舗のパスコードを入力してください。",
+    authAdminTitle: "管理者の確認",
+    authAdminHint: "この画面には個人情報が含まれます。管理者用パスコードを入力してください。",
+    authPasscode: "パスコード",
+    authSubmit: "ログイン",
+    authWrong: "パスコードが違います",
+    authNeedAdminCode: "管理者用パスコードが必要です",
+    authAdminOnly: "管理者のみ利用できます",
+    authLogout: "ログアウト",
     masterTitle: "マスタ登録",
     masterTabStore: "店舗",
     masterTabVendor: "取引先",
@@ -1112,18 +1132,117 @@ function showToast(message, type = "info") {
 // ============================================================
 // API
 // ============================================================
+async function postApi(action, payload) {
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action, ...payload, authToken: getAuthToken() }),
+  });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return await res.json();
+}
+
+// ------------------------------------------------------------
+// ログイン (共通パスコード)
+// スタッフ用トークンは端末に残し、管理者用はタブを閉じると消える。
+// 共用の打刻端末に管理者権限が残り続けないようにするため。
+// ------------------------------------------------------------
+const AUTH_STAFF_KEY = "authStaffToken";
+const AUTH_ADMIN_KEY = "authAdminToken";
+
+function getAuthToken() {
+  // 期限切れの管理者トークンは捨てて、スタッフ用に戻す (形式: role.exp.sig)
+  const admin = sessionStorage.getItem(AUTH_ADMIN_KEY) || "";
+  if (admin && Number(admin.split(".")[1]) * 1000 > Date.now()) return admin;
+  sessionStorage.removeItem(AUTH_ADMIN_KEY);
+  return localStorage.getItem(AUTH_STAFF_KEY) || "";
+}
+
+function logout() {
+  sessionStorage.removeItem(AUTH_ADMIN_KEY);
+  localStorage.removeItem(AUTH_STAFF_KEY);
+  window.location.reload();
+}
+
+let _login = null; // 表示中のログイン画面 {needAdmin, promise, resolve}
+
+// 同時に複数の API がログインを求めても、画面は 1 つだけ出す
+async function requestLogin(needAdmin) {
+  if (_login) {
+    const ok = await _login.promise;
+    if (!needAdmin || !ok || sessionStorage.getItem(AUTH_ADMIN_KEY)) return ok;
+    return requestLogin(true);
+  }
+  // サーバーに拒否されたトークンは使わない
+  if (!needAdmin) {
+    sessionStorage.removeItem(AUTH_ADMIN_KEY);
+    localStorage.removeItem(AUTH_STAFF_KEY);
+  }
+  _login = { needAdmin };
+  _login.promise = new Promise((resolve) => { _login.resolve = resolve; });
+  document.getElementById("loginTitle").textContent = t(needAdmin ? "authAdminTitle" : "authTitle");
+  document.getElementById("loginHint").textContent = t(needAdmin ? "authAdminHint" : "authHint");
+  document.getElementById("loginError").textContent = "";
+  document.getElementById("loginCancel").classList.toggle("hidden", !needAdmin);
+  document.getElementById("loginModal").classList.remove("hidden");
+  const input = document.getElementById("loginPasscode");
+  input.value = "";
+  input.focus();
+  return _login.promise;
+}
+
+function finishLogin(ok) {
+  const cur = _login;
+  _login = null;
+  document.getElementById("loginPasscode").value = "";
+  document.getElementById("loginModal").classList.add("hidden");
+  if (cur) cur.resolve(ok);
+}
+
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!_login) return;
+  const btn = document.getElementById("loginSubmit");
+  const error = document.getElementById("loginError");
+  btn.disabled = true;
+  error.textContent = "";
+  try {
+    const passcode = document.getElementById("loginPasscode").value.trim();
+    const r = await postApi("authLogin", { passcode });
+    if (!r.success) {
+      error.textContent = t(r.code === "BAD_PASSCODE" ? "authWrong" : "msgError");
+    } else if (_login.needAdmin && r.role !== "admin") {
+      error.textContent = t("authNeedAdminCode");
+    } else {
+      if (r.role === "admin") sessionStorage.setItem(AUTH_ADMIN_KEY, r.token);
+      else localStorage.setItem(AUTH_STAFF_KEY, r.token);
+      finishLogin(true);
+    }
+  } catch (err) {
+    console.error(err);
+    error.textContent = t("msgError");
+  } finally {
+    btn.disabled = false;
+  }
+});
+document.getElementById("loginCancel").addEventListener("click", () => finishLogin(false));
+document.getElementById("logoutBtn").addEventListener("click", logout);
+
 let _apiInflight = 0;
 async function api(action, payload = {}) {
   _apiInflight++;
   showLoading(true);
   try {
-    const res = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action, ...payload }),
-    });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    return await res.json();
+    const result = await postApi(action, payload);
+    // ログインが必要なら入力してもらい、同じ操作をもう一度送る
+    if (result && (result.code === "AUTH_REQUIRED" || result.code === "ADMIN_REQUIRED")) {
+      const needAdmin = result.code === "ADMIN_REQUIRED";
+      if (!(await requestLogin(needAdmin))) {
+        return { success: false, code: result.code, message: t("authAdminOnly") };
+      }
+      return await postApi(action, payload);
+    }
+    return result;
   } catch (err) {
     console.error(err);
     return { success: false, message: t("msgError") };
@@ -1157,6 +1276,12 @@ document.addEventListener("submit", (e) => {
 // ============================================================
 // Users (kiosk picker)
 // ============================================================
+async function unlockSgLabor() {
+  if (!(await requestLogin(true))) return;
+  await loadUsers();
+  loadShiftGrid();
+}
+
 async function loadUsers() {
   const result = await api("listUsers");
   if (result.success) {
@@ -1532,16 +1657,21 @@ function renderShiftGrid() {
     text: dayStats[i].people ? String(dayStats[i].people) : "",
   }), String(grandPeopleDays));
 
-  // 5. 人件費(見込)
-  addSumRow(t("sgLaborRow"), (i) => ({
-    text: dayStats[i].labor ? fmtLabor(dayStats[i].labor) : "",
-  }), fmtLabor(grandLabor));
+  // スタッフ権限では給与が届かないので、人件費は 0 ではなく鍵を出す (タップで管理者ログイン)
+  if (users.some((u) => u.hourlyRate === undefined)) {
+    addSumRow(t("sgLaborRow"), () => ({ text: "🔒", onClick: unlockSgLabor }), "🔒");
+  } else {
+    // 5. 人件費(見込)
+    addSumRow(t("sgLaborRow"), (i) => ({
+      text: dayStats[i].labor ? fmtLabor(dayStats[i].labor) : "",
+    }), fmtLabor(grandLabor));
 
-  // 6. 人件費率 (人件費 ÷ 売上予算)
-  addSumRow(t("sgLaborRateRow"), (i) => {
-    const b = budgetOf(i);
-    return { text: b > 0 ? ((dayStats[i].labor / b) * 100).toFixed(1) + "%" : "-" };
-  }, budgetTotal > 0 ? ((grandLabor / budgetTotal) * 100).toFixed(1) + "%" : "-");
+    // 6. 人件費率 (人件費 ÷ 売上予算)
+    addSumRow(t("sgLaborRateRow"), (i) => {
+      const b = budgetOf(i);
+      return { text: b > 0 ? ((dayStats[i].labor / b) * 100).toFixed(1) + "%" : "-" };
+    }, budgetTotal > 0 ? ((grandLabor / budgetTotal) * 100).toFixed(1) + "%" : "-");
+  }
 
   // 7. 人時売上高 (売上予算 ÷ 総時間)
   addSumRow(t("sgSalesPerHourRow"), (i) => {
@@ -4728,8 +4858,7 @@ async function openUserEdit(id) {
 }
 
 async function loadUserMaster() {
-  const r = await api("listUsers");
-  console.log("[listUsers] response:", r);
+  const r = await api("listUsersDetail");
   renderUserMasterList((r && r.users) || []);
 }
 

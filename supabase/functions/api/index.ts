@@ -9,6 +9,7 @@
 //   date = "yyyy-MM-dd" / time = "HH:mm" / timestamp = ISO +07:00
 // ============================================================
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { denyReason, loadAuthConfig, login as authLogin, verifyToken } from "./auth.ts";
 
 const supabase = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -250,7 +251,8 @@ async function registerUser(body: Row) {
   return { success: true, user: { id, name, email, role } };
 }
 
-async function listUsers(_body: Row) {
+// 給与・連絡先を含む従業員一覧 (管理者のみ)
+async function listUsersDetail(_body: Row) {
   const users = await fetchAll("users");
   const filtered = users.filter((u) => str(u.id).trim() !== "" || str(u.name).trim() !== "");
   filtered.sort((a, b) => {
@@ -272,6 +274,15 @@ async function listUsers(_body: Row) {
       hireDate: str(u.hireDate).trim(),
       ..._userPayFields(u),
     })),
+  };
+}
+
+// 打刻・シフト画面の従業員選択用。給与・連絡先は返さない
+async function listUsers(body: Row) {
+  const full = await listUsersDetail(body);
+  return {
+    success: true,
+    users: full.users.map(({ id, name, role, store }) => ({ id, name, role, store })),
   };
 }
 
@@ -2518,6 +2529,7 @@ const HANDLERS: Record<string, (body: Row) => Promise<unknown>> = {
   register: registerUser,
   login: loginUser,
   listUsers,
+  listUsersDetail,
   deleteUser,
   getUser,
   updateUser,
@@ -2602,13 +2614,25 @@ Deno.serve(async (req: Request) => {
   }
 
   const action = str(body.action);
+  const authConfig = loadAuthConfig((k) => Deno.env.get(k));
+  if (action === "authLogin") {
+    return jsonResponse(await authLogin(authConfig, str(body.passcode)));
+  }
+  const role = await verifyToken(authConfig, str(body.authToken));
+  delete body.authToken;
+  const denied = denyReason(action, role);
+  if (denied) return jsonResponse(denied);
+
   const handler = HANDLERS[action];
   if (!handler) {
     return jsonResponse({ success: false, message: "Unknown action: " + action });
   }
 
   try {
-    const result = await handler(body);
+    // 管理者なら従業員選択用の一覧にも給与を含める (シフト表の人件費見込に使う)
+    const result = action === "listUsers" && role === "admin"
+      ? await listUsersDetail(body)
+      : await handler(body);
     return jsonResponse(result);
   } catch (err) {
     console.error(action, err);

@@ -22,10 +22,8 @@
   <!-- Older Android Chrome standalone hint -->
   <meta name="mobile-web-app-capable" content="yes">
 
-  <!-- Pre-establish connection to Google Apps Script so the first API call
-       is faster (saves TCP + TLS handshake on Vietnam → US round trip). -->
-  <link rel="preconnect" href="https://script.google.com" crossorigin>
-  <link rel="dns-prefetch" href="https://script.googleusercontent.com">
+  <!-- 最初の API 呼び出しを速くするため、先に接続しておく -->
+  <link rel="preconnect" href="https://yczwdkkuaitlbvtskmsf.supabase.co" crossorigin>
 
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -117,6 +115,7 @@
         </span>
         <span data-i18n="menuMaster">Dữ liệu chính</span>
       </button>
+      <button type="button" id="logoutBtn" class="drawer-logout" data-i18n="authLogout">Đăng xuất</button>
     </nav>
   </aside>
 
@@ -1450,6 +1449,22 @@
       <form id="patternsForm" class="patterns-form"></form>
       <button type="button" id="patternsSaveBtn" class="btn btn-primary" data-i18n="saveBtn">Lưu</button>
       <button type="button" id="patternsCancelBtn" class="btn btn-ghost btn-block" data-i18n="cancel">Hủy</button>
+    </div>
+  </div>
+
+  <!-- ログイン (共通パスコード) -->
+  <div id="loginModal" class="modal login-modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="login-backdrop"></div>
+    <div class="modal-card">
+      <h3 id="loginTitle"></h3>
+      <p id="loginHint" class="login-hint"></p>
+      <form id="loginForm">
+        <label for="loginPasscode" data-i18n="authPasscode">Mã truy cập</label>
+        <input type="password" id="loginPasscode" autocomplete="current-password" required />
+        <p id="loginError" class="login-error" role="alert"></p>
+        <button type="submit" id="loginSubmit" class="btn btn-primary" data-i18n="authSubmit">Đăng nhập</button>
+        <button type="button" id="loginCancel" class="btn btn-ghost btn-block" data-i18n="cancel">Hủy</button>
+      </form>
     </div>
   </div>
 
