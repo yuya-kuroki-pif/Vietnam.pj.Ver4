@@ -718,6 +718,7 @@
                 <option value="" data-i18n="filterMethodAll">Tất cả</option>
                 <option value="manual" data-i18n="methodManual">Thủ công</option>
                 <option value="auto" data-i18n="methodAuto">Tự động</option>
+                <option value="petty" data-i18n="methodPetty">Quỹ tiền mặt</option>
               </select>
             </div>
             <div class="tx-actions">
@@ -1082,6 +1083,11 @@
             <span data-i18n="amountInclTax">Số tiền (có thuế)</span>:
             <strong class="batch-item-amount-value">0 VND</strong>
           </div>
+          <!-- 食材費・飲料費のときだけ表示する -->
+          <label class="batch-item-check hidden">
+            <input type="checkbox" data-field="toInventory" checked />
+            <span data-i18n="pettyToInventory">Thêm vào danh mục kiểm kê</span>
+          </label>
           <label data-i18n="note">Ghi chú</label>
           <input type="text" data-field="note" maxlength="200" />
         </div>

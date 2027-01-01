@@ -1212,6 +1212,9 @@ async function registerPettyCash(body: Row) {
   return { success: true };
 }
 
+// 小口の科目 → 在庫マスタの区分
+const PETTY_INVENTORY_CATEGORY: Record<string, string> = { foodCost: "food", drinkCost: "drink" };
+
 async function registerPettyCashBatch(body: Row) {
   const date = str(body.date);
   const store = str(body.store).trim();
@@ -1225,6 +1228,7 @@ async function registerPettyCashBatch(body: Row) {
   if (type !== "in" && type !== "out") type = "out";
 
   const toInsert: Row[] = [];
+  const invUpdates: [string, string, number][] = []; // category, productName, price (税抜)
   for (const item of items) {
     const category = str(item.category).trim();
     const resolved = _resolvePettyAmount(item);
@@ -1247,10 +1251,22 @@ async function registerPettyCashBatch(body: Row) {
       note: str(item.note),
       createdAt: nowIso(),
     });
+    // 画面で「棚卸の品目にも入れる」を選んだ食材費・飲料費だけを在庫マスタへ反映する。
+    // purchases には書かない (原価は petty_cash からも集計するため、書くと二重計上になる)。
+    const invCategory = PETTY_INVENTORY_CATEGORY[category];
+    const productName = str(item.productName).trim();
+    if (type === "out" && item.toInventory === true && invCategory && productName) {
+      // 小口の単価は税込。在庫マスタの単価は税抜なので割り戻す。
+      const priceExcl = Math.round(resolved.unitPrice / (1 + _toNum(item.taxRate) / 100) * 100) / 100;
+      invUpdates.push([invCategory, productName, priceExcl]);
+    }
   }
   if (toInsert.length) {
     const { error } = await supabase.from("petty_cash").insert(toInsert);
     if (error) throw new Error("petty_cash insert: " + error.message);
+  }
+  for (const [invCategory, productName, priceExcl] of invUpdates) {
+    await _upsertInventoryItem(store, invCategory, productName, "", priceExcl, vendor);
   }
   await _ensureInMaster("stores", store);
   if (vendor) await _ensureInMaster("vendors", vendor);
@@ -1983,7 +1999,7 @@ async function getDashboard(body: Row) {
     else otherCost += amt; // 消耗品・サービス料・カテゴリ未設定など (原価率には含めない)
   });
 
-  // 小口現金で仕入れた分 (foodCost / drinkCost) も仕入れ高に含める
+  // 小口現金で仕入れた分 (foodCost / drinkCost) も仕入れ高に含める。それ以外の出金は otherCost へ。
   let pettyFoodPurchases = 0, pettyDrinkPurchases = 0;
   (await fetchAll("petty_cash", (q) =>
     q.eq("store", store).gte("date", dateFrom).lte("date", dateTo))).forEach((r) => {
@@ -1992,9 +2008,15 @@ async function getDashboard(body: Row) {
     // purchaseFood/purchaseDrink は旧データ用に引き続き算入する。
     const isFood = cat === "foodCost" || cat === "purchaseFood";
     const isDrink = cat === "drinkCost" || cat === "purchaseDrink";
-    if (!isFood && !isDrink) return;
+    const isIn = (str(r.type) || "out") === "in";
     let amt = _toNum(r.amount) / (1 + _toNum(r.taxRate) / 100);
-    if ((str(r.type) || "out") === "in") amt = -amt;
+    if (!isFood && !isDrink) {
+      // 消耗品・備品・まかない・手数料などの出金は「その他仕入」として利益からだけ引く。
+      // 入金は準備金の補充なので費用に含めない。
+      if (!isIn) otherCost += amt;
+      return;
+    }
+    if (isIn) amt = -amt;
     if (isFood) pettyFoodPurchases += amt;
     else pettyDrinkPurchases += amt;
   });
