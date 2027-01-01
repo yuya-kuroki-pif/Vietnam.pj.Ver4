@@ -18,11 +18,21 @@ GitHub Issue とメールで知らせる仕組みです。
 
 - cvelistV5 の `deltaLog.json` から前回実行以降に追加・更新された CVE を取り、レコードの
   `affected.vendor / product / packageName / CPE` を台帳の正規表現と照合 (strong)。
+  ベンダー欄が空か `n/a` の製品 (PostgreSQL 公式の CVE など) は製品名だけで照合する。
   説明文のキーワードだけの一致は weak。
 - **要対応**: strong 一致で CVSS 7.0 以上 (台帳の `minScore` で変更可)、または CISA の KEV (悪用確認済み)。
 - **情報**: 上記以外の一致。
 - OSV: npm パッケージ (`@supabase/supabase-js`, `firebase-tools`) は OSV の重要度 HIGH / CRITICAL を要対応。
 - 同じ CVE でも `dateUpdated` やスコアが変わると再通知する (state.json のフィンガープリントで判定)。
+
+## 確認漏れを防ぐ仕組み
+
+- 件数の上限は設けず、変更された CVE をすべて読む。20 分で読み切れない分と取得に失敗した分は
+  `state.json` の `pending` に残し、次回の実行で読む (14 回失敗したら log に CVE 番号を残して打ち切る)。
+- 配信元の反映遅れに備え、前回実行の 6 時間前から重ねて確認する。同じ内容は再通知しない。
+- `deltaLog.json` を取得できないとき、または Issue もメールも送れないときは実行を失敗させ、記録を進めない。次回に同じ期間を確認し直す。
+- `deltaLog.json` は約 30 日分しか残らない。それより長く止まっていた場合は log に「空白期間」と出る。
+- 確認漏れの有無は log の「未確認」「確認できず」「空白期間」「OSV 取得失敗」の行で分かる。
 
 ## 通知
 
@@ -51,4 +61,5 @@ GitHub Issue とメールで知らせる仕組みです。
 
 ```bash
 python security/security_watch.py --dry-run --days 3
+python -m unittest discover -s security
 ```
