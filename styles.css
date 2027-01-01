@@ -1936,6 +1936,20 @@ form select:focus {
   gap: 8px;
 }
 
+.batch-item-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.batch-item-check.hidden { display: none; }
+.batch-item-check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: none;
+}
 .batch-item-amount-value {
   font-size: 15px;
   font-weight: 700;

@@ -253,7 +253,7 @@ const I18N = {
     dashCostRatio: "Tỷ lệ chi phí",
     dashCostExclNote: "Giá vốn & doanh thu chưa thuế",
     dashCostBasisStock: "Đã tính tồn kho (tồn đầu + nhập − tồn cuối)",
-    dashOtherPurchases: "Mua khác (vật tư..., không tính vào tỷ lệ)",
+    dashOtherPurchases: "Mua khác (vật tư..., gồm quỹ tiền mặt, không tính vào tỷ lệ)",
     dashTarget: "MT",
     dashFood: "Đồ ăn",
     dashDrink: "Đồ uống",
@@ -443,6 +443,12 @@ const I18N = {
     filterTypeAll: "Tất cả",
     methodManual: "Thủ công",
     methodAuto: "Tự động",
+    methodPetty: "Quỹ tiền mặt",
+    pettyToInventory: "Thêm vào danh mục kiểm kê",
+    pettyPurchaseNote: "Chi phí thực phẩm và đồ uống đăng ký ở đây sẽ tự động có trong Mua hàng. Khoản đã trả bằng quỹ tiền mặt thì không đăng ký lại ở Mua hàng.",
+    pettyDeleteHint: "Xóa ở tab Quỹ tiền mặt",
+    msgDupInPurchase: "Các mặt hàng sau đã có trong Mua hàng (cùng ngày, cửa hàng, tên, số tiền):\n{items}\n\nNếu đăng ký cả hai bên, giá vốn sẽ bị tính hai lần. Vẫn đăng ký?",
+    msgDupInPetty: "Các mặt hàng sau đã có trong Quỹ tiền mặt (cùng ngày, cửa hàng, tên, số tiền):\n{items}\n\nNếu đăng ký cả hai bên, giá vốn sẽ bị tính hai lần. Vẫn đăng ký?",
     colPurchaseDate: "Ngày mua",
     colUnitPriceExcl: "Đơn giá (chưa thuế)",
     colOrderQty: "Số lượng",
@@ -728,7 +734,7 @@ const I18N = {
     dashCostRatio: "原価率",
     dashCostExclNote: "原価・売上とも税抜",
     dashCostBasisStock: "棚卸反映済（前月棚卸 + 仕入 − 当月棚卸）",
-    dashOtherPurchases: "その他仕入（消耗品等・原価率に含まず）",
+    dashOtherPurchases: "その他仕入（消耗品等・小口を含む・原価率に含まず）",
     dashTarget: "目標",
     dashFood: "フード",
     dashDrink: "ドリンク",
@@ -918,6 +924,12 @@ const I18N = {
     filterTypeAll: "全て",
     methodManual: "手動",
     methodAuto: "自動",
+    methodPetty: "小口",
+    pettyToInventory: "棚卸の品目にも入れる",
+    pettyPurchaseNote: "食材費・飲料費は、ここで登録すると仕入れ登録にも自動で入ります。小口で払ったものは、仕入れ登録でもう一度登録しないでください。",
+    pettyDeleteHint: "小口現金のタブで削除",
+    msgDupInPurchase: "次の品目は仕入れに登録済みです（同じ日・店舗・品名・金額）:\n{items}\n\n両方に登録すると二重になります。このまま登録しますか？",
+    msgDupInPetty: "次の品目は小口現金に登録済みです（同じ日・店舗・品名・金額）:\n{items}\n\n両方に登録すると二重になります。このまま登録しますか？",
     colPurchaseDate: "仕入日",
     colUnitPriceExcl: "単価（税別）",
     colOrderQty: "注文数量",
@@ -3486,7 +3498,12 @@ document.getElementById("purchaseForm").addEventListener("submit", async (e) => 
     paymentStatus: $("pPaymentStatus"),
     items: validItems,
   };
+  if (!(await confirmNoDuplicate("purchase", payload))) return;
+  // 照合の通信が終わった時点でボタンが押せる状態に戻るため、登録中はあらためて止める
+  const submitBtn = document.getElementById("pSubmitBtn");
+  submitBtn.disabled = true;
   const r = await api("registerPurchaseBatch", payload);
+  submitBtn.disabled = false;
   if (r.success) {
     showToast(`${r.inserted || validItems.length} ${t("msgItemsRegistered")}`, "success");
     closePurchaseModal();
@@ -3500,14 +3517,77 @@ document.getElementById("purchaseForm").addEventListener("submit", async (e) => 
 // 取得済みの全件をここに保持し、取引先/登録方法の絞り込みとページングは
 // クライアント側で行う (フィルタのたびにAPIを叩かないため)。
 let purchaseRows = [];
+
+// 小口現金で買った食材・飲料は、petty_cash の記録をそのまま仕入れ一覧にも表示する。
+// purchases には書かない (ダッシュボードの原価は両方の表を集計するため)。
+const PETTY_STOCK_CATEGORY = {
+  foodCost: "food", drinkCost: "drink",
+  purchaseFood: "food", purchaseDrink: "drink", // 旧科目
+};
+
+function isPettyPurchase(it) {
+  return it.type !== "in" && !!PETTY_STOCK_CATEGORY[it.category];
+}
+
+// 小口の単価は税込なので、仕入れ一覧の税抜にそろえる。
+function pettyToPurchaseRow(it) {
+  return {
+    id: it.id,
+    date: it.date,
+    vendor: it.vendor,
+    productName: it.productName || it.subCategory || "",
+    specification: "",
+    category: PETTY_STOCK_CATEGORY[it.category],
+    unitPrice: (Number(it.unitPrice) || 0) / (1 + (Number(it.taxRate) || 0) / 100),
+    quantity: it.quantity,
+    taxRate: it.taxRate,
+    paymentMethod: "cash",
+    paymentStatus: "paid",
+    method: "petty",
+    note: it.note,
+  };
+}
+
+// 登録しようとしている品目が、もう一方 (仕入れ ⇔ 小口) に同じ日・店舗・品名・金額で
+// 登録済みなら確認を出す。照合に失敗したときは登録を止めない。
+async function confirmNoDuplicate(target, payload) {
+  const range = { store: payload.store, dateFrom: payload.date, dateTo: payload.date };
+  const nameKey = (s) => String(s || "").trim().toLowerCase();
+  const amounts = (p) => {
+    const excl = (Number(p.unitPrice) || 0) * (Number(p.quantity) || 0);
+    return [excl, excl * (1 + (Number(p.taxRate) || 0) / 100)];
+  };
+  const near = (a, b) => Math.abs(a - b) <= 1;
+  let isDup;
+  if (target === "petty") {
+    const r = await api("listPurchases", range);
+    const rows = (r && r.purchases) || [];
+    isDup = (it) => rows.some((p) =>
+      nameKey(p.productName) === nameKey(it.productName) && amounts(p).some((a) => near(a, it.amount)));
+  } else {
+    const r = await api("listPettyCash", range);
+    const rows = ((r && r.items) || []).filter((c) => c.type !== "in");
+    isDup = (it) => rows.some((c) =>
+      nameKey(c.productName) === nameKey(it.productName) && amounts(it).some((a) => near(a, c.amount)));
+  }
+  const dups = payload.items.filter((it) => nameKey(it.productName) && isDup(it));
+  if (!dups.length) return true;
+  const list = dups.map((it) => "・" + it.productName).join("\n");
+  return confirm(t(target === "petty" ? "msgDupInPurchase" : "msgDupInPetty").replace("{items}", () => list));
+}
 const purchaseTableState = { page: 1, pageSize: 100 };
 
 async function loadPurchases() {
   const store = document.getElementById("purchaseStoreFilter").value;
   const dateFrom = document.getElementById("purchaseDateFrom").value;
   const dateTo = document.getElementById("purchaseDateTo").value;
-  const r = await api("listPurchases", { store, dateFrom, dateTo });
-  purchaseRows = (r && r.purchases) || [];
+  const [r, c] = await Promise.all([
+    api("listPurchases", { store, dateFrom, dateTo }),
+    api("listPettyCash", { store, dateFrom, dateTo }),
+  ]);
+  purchaseRows = ((r && r.purchases) || [])
+    .concat(((c && c.items) || []).filter(isPettyPurchase).map(pettyToPurchaseRow))
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   purchaseTableState.page = 1;
   renderPurchaseList();
 }
@@ -3582,7 +3662,7 @@ function renderPurchaseList() {
 
     const method = String(p.method || "manual");
     const methodTag = txTag(
-      t(method === "auto" ? "methodAuto" : "methodManual"),
+      t(method === "petty" ? "methodPetty" : method === "auto" ? "methodAuto" : "methodManual"),
       method === "auto" ? "tx-card-tag-paid" : ""
     );
 
@@ -3605,7 +3685,7 @@ function renderPurchaseList() {
       ),
       txCell(methodTag),
       txCell(p.note, { className: "tx-col-wide", title: true }),
-      txCell(del),
+      method === "petty" ? txCell(t("pettyDeleteHint")) : txCell(del),
     ];
   });
 
@@ -3710,6 +3790,10 @@ function addPettyItem() {
       el.addEventListener("change", recalcPettyAmount);
     }
   });
+  const cat = clone.querySelector("[data-field='category']");
+  cat.addEventListener("change", () => {
+    clone.querySelector(".batch-item-check").classList.toggle("hidden", !PETTY_STOCK_CATEGORY[cat.value]);
+  });
   document.getElementById("cItemsList").appendChild(clone);
   reindexPettyItems();
   recalcPettyAmount();
@@ -3774,6 +3858,7 @@ function collectPettyItems() {
       amount:      unitPrice * quantity,
       taxRate:     row.querySelector("[data-field='taxRate']").value,
       note:        row.querySelector("[data-field='note']").value.trim(),
+      toInventory: row.querySelector("[data-field='toInventory']").checked,
     };
   });
 }
@@ -3828,7 +3913,12 @@ document.getElementById("pettyForm").addEventListener("submit", async (e) => {
     taxCode: $("cTaxCode").trim(),
     items: validItems,
   };
+  if (!(await confirmNoDuplicate("petty", payload))) return;
+  // 照合の通信が終わった時点でボタンが押せる状態に戻るため、登録中はあらためて止める
+  const submitBtn = document.getElementById("cSubmitBtn");
+  submitBtn.disabled = true;
   const r = await api("registerPettyCashBatch", payload);
+  submitBtn.disabled = false;
   if (r.success) {
     showToast(`${r.inserted || validItems.length} ${t("msgItemsRegistered")}`, "success");
     closePettyModal();
