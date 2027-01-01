@@ -3675,3 +3675,27 @@ input[type="time"]::-webkit-date-and-time-value {
 #editOtherLaborBtn { min-height: var(--pif-tap); min-width: var(--pif-tap); }
 .dash-card .btn-sm,
 .dash-content .btn-sm { min-height: var(--pif-tap); font-size: 14px; }
+
+/* ── 狭い画面と中くらいの画面での崩れ止め ── */
+/* 金額は数字と単位の間で折り返す (枠からはみ出さない) */
+.dash-total-sales-value { white-space: normal; overflow-wrap: normal; }
+@media (max-width: 480px) {
+  /* 期間の日付は 16px で 2 つ並ばないので、足りなければ 2 段にする */
+  .dash-range-inputs { flex-wrap: wrap; flex-basis: 100%; }
+  .dash-date-input { flex: 1 1 150px; min-width: 150px; }
+  .dash-range-presets { flex: 1 1 100%; flex-wrap: wrap; }
+  .dash-range-presets .btn-sm { flex: 1 1 auto; }
+}
+@media (min-width: 481px) and (max-width: 900px) {
+  .dash-total-sales-value { font-size: 17px; }
+}
+@media (max-width: 400px) {
+  .dash-total-sales-value { font-size: 20px; }
+  /* 月の欄を 1 段目に広げ、« » と今月を 2 段目に並べる */
+  .att-month-nav .att-month-input { order: -1; flex: 1 1 100%; }
+  /* 棚卸の合計: 見出しを上の段、数字 3 つを下の段にする */
+  .stk-totals-thead,
+  .stk-totals-trow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .stk-totals-thead > div:first-child,
+  .stk-totals-rowlabel { grid-column: 1 / -1; }
+}
