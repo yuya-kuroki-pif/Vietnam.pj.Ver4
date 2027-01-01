@@ -52,7 +52,7 @@ const I18N = {
     fullName: "Họ và tên",
     optional: " (tùy chọn)",
     registerBtn: "Đăng ký",
-    cancel: "Hủy",
+    cancel: "Huỷ",
     sectionBasic: "Thông tin cơ bản",
     sectionContact: "Liên hệ",
     sectionEmployment: "Việc làm",
@@ -144,15 +144,15 @@ const I18N = {
     registerShiftBtn: "Đăng ký ca",
     myShiftsTitle: "Ca làm việc (tháng này)",
     noShifts: "Chưa có ca nào.",
-    deleteShiftBtn: "Xóa",
-    deleteConfirm: "Bạn có chắc chắn muốn xóa ca này?",
+    deleteShiftBtn: "Xoá",
+    deleteConfirm: "Bạn có chắc chắn muốn xoá ca này?",
     msgShiftRegistered: "Đã đăng ký ca làm việc.",
-    msgShiftDeleted: "Đã xóa ca làm việc.",
+    msgShiftDeleted: "Đã xoá ca làm việc.",
     msgShiftInvalidTime: "Giờ kết thúc phải sau giờ bắt đầu.",
     addShiftTitle: "Đăng ký ca",
     pickPattern: "Chọn mẫu ca",
     customPattern: "Tùy chỉnh",
-    editPatterns: "⚙ Mẫu ca",
+    editPatterns: "Mẫu ca",
     editPatternsTitle: "Cài đặt mẫu ca",
     patternLabel: "Mẫu",
     patternName: "Tên",
@@ -167,7 +167,7 @@ const I18N = {
     weekdayFri: "T6",
     weekdaySat: "T7",
     thisWeekBtn: "Tuần này",
-    manageHint: "Bấm vào ca để xóa",
+    manageHint: "Bấm vào ca để xoá",
     menuTitle: "Menu",
     menuAttendance: "Hệ thống chấm công",
     menuRegister: "Đăng ký người dùng",
@@ -180,7 +180,7 @@ const I18N = {
     newStoreBtn: "+ Đăng ký cửa hàng",
     newVendorBtn: "+ Đăng ký nhà cung cấp",
     newUserBtn: "+ Đăng ký nhân viên",
-    userDeleteConfirm: "Xóa nhân viên này? (Dữ liệu chấm công liên quan vẫn còn)",
+    userDeleteConfirm: "Xoá nhân viên này? (Dữ liệu chấm công liên quan vẫn còn)",
     storeModalTitle: "Đăng ký cửa hàng",
     vendorModalTitle: "Đăng ký nhà cung cấp",
     storeName: "Tên cửa hàng",
@@ -189,9 +189,9 @@ const I18N = {
     phone: "Số điện thoại",
     masterEmpty: "Chưa có dữ liệu nào.",
     msgMasterRegistered: "Đã đăng ký.",
-    msgMasterDeleted: "Đã xóa.",
+    msgMasterDeleted: "Đã xoá.",
     msgDuplicate: "Tên này đã được đăng ký.",
-    masterDeleteConfirm: "Xóa mục này?",
+    masterDeleteConfirm: "Xoá mục này?",
     menuDashboard: "Bảng điều khiển",
     dashTitle: "Bảng điều khiển cửa hàng",
     dashInfoBanner: "Doanh thu bao gồm doanh thu ngoài POS. Chi phí nhân công = lương cơ bản từ chấm công + các khoản theo tháng trong hồ sơ nhân viên (đi lại, gửi xe, bảo hiểm, phụ cấp) + chi phí nhân công khác nhập tay. Giá vốn tính chưa thuế, gồm cả khoản mục \"Chi phí thực phẩm\" và \"Chi phí đồ uống\" của quỹ tiền mặt; tỷ lệ giá vốn chỉ gồm đồ ăn + đồ uống.",
@@ -271,7 +271,7 @@ const I18N = {
     laborCostModalTitle: "Chỉnh sửa chi phí nhân công khác",
     otherLaborCostLabel: "Chi phí nhân công khác (thưởng, nhân viên thời vụ... không có trong hồ sơ nhân viên)",
     otherLaborHint: "※ Lương cơ bản, đi lại, gửi xe, bảo hiểm và phụ cấp đã được tính tự động từ hồ sơ nhân viên và chấm công.",
-    editLabel: "✎ Sửa",
+    editLabel: "Sửa",
     msgSaved: "Đã lưu.",
     selectStore: "-- Chọn cửa hàng --",
     selectVendor: "-- Chọn nhà cung cấp --",
@@ -301,7 +301,7 @@ const I18N = {
     awayBadge: "Hỗ trợ",
     attSumTotal: "Tổng cộng",
     attSumPeople: "{n} người",
-    attUnclosedTitle: "⚠ Có người chưa chấm công ra",
+    attUnclosedTitle: "Có người chưa chấm công ra",
     attUnclosedRow: "{name} — {store} — vào lúc {at} ({hours} giờ trước)",
     attUnclosedHint: "Nếu để nguyên, toàn bộ thời gian này sẽ bị tính vào chi phí nhân công. Vui lòng sửa lại.",
     attMngTitle: "Quản lý chấm công",
@@ -316,11 +316,11 @@ const I18N = {
     attMngEmpty: "Không có bản ghi trong kỳ này",
     attEditTitle: "Sửa bản ghi",
     attAddTitle: "Thêm bản ghi",
-    deleteBtn: "Xóa",
+    deleteBtn: "Xoá",
     msgAttendanceUpdated: "Đã cập nhật bản ghi",
-    msgAttendanceDeleted: "Đã xóa bản ghi",
+    msgAttendanceDeleted: "Đã xoá bản ghi",
     msgAttendanceAdded: "Đã thêm bản ghi",
-    msgDeleteConfirm: "Xóa bản ghi này?",
+    msgDeleteConfirm: "Xoá bản ghi này?",
     payCash: "Tiền mặt",
     payTransfer: "Chuyển khoản ngay",
     payTransferEom: "Chuyển khoản cuối tháng",
@@ -331,7 +331,7 @@ const I18N = {
     payOther: "Khác",
     msgNoStores: "Vui lòng đăng ký cửa hàng trước (Dữ liệu chính → Cửa hàng).",
     hintIdle: "Chạm vào mẫu ca để chọn (hoặc chạm vào ngày để nhập tự do)",
-    hintArmed: "đang chọn — chạm vào ngày để thêm/xóa",
+    hintArmed: "đang chọn — chạm vào ngày để thêm/xoá",
     hintNoUser: "Vui lòng chọn nhân viên trước",
     txTitle: "Đăng ký giao dịch",
     txTabPurchase: "Mua hàng",
@@ -369,12 +369,12 @@ const I18N = {
     pettyProductName: "Tên hàng mua",
     back: "Quay lại",
     close: "Đóng",
-    stkLocationDeleteConfirm: "Xóa khu vực này? (Dữ liệu kiểm kê sẽ vẫn còn)",
-    stkEntryDeleteConfirm: "Xóa sản phẩm này khỏi kiểm kê?",
+    stkLocationDeleteConfirm: "Xoá khu vực này? (Dữ liệu kiểm kê sẽ vẫn còn)",
+    stkEntryDeleteConfirm: "Xoá sản phẩm này khỏi kiểm kê?",
     msgCopied: "Đã sao chép {n} sản phẩm.",
     storeAll: "-- Tất cả cửa hàng --",
     newEntry: "+ Đăng ký mới",
-    pettyBanner: "💡 Giao dịch quỹ tiền mặt được phân loại theo khoản mục.",
+    pettyBanner: "Giao dịch quỹ tiền mặt được phân loại theo khoản mục.",
     pettyTotalIn: "Tổng thu",
     pettyTotalOut: "Tổng chi",
     totalQtyLabel: "Tổng số lượng",
@@ -428,13 +428,13 @@ const I18N = {
     catConsumablesCost: "Vật tư tiêu hao",
     catStaffMealCost: "Cơm nhân viên",
     catFee: "Phí",
-    purchaseNameRule: "⚠ Nhập tên nguyên liệu trùng khớp hoàn toàn với phiếu giao hàng / phiếu xuất kho của nhà cung cấp.",
+    purchaseNameRule: "Nhập tên nguyên liệu trùng khớp hoàn toàn với phiếu giao hàng / phiếu xuất kho của nhà cung cấp.",
     unitPriceInclTax: "Đơn giá (có thuế)",
     paymentStatus: "Trạng thái thanh toán",
     payStatusPaid: "Đã thanh toán",
     payStatusUnpaid: "Chưa thanh toán",
-    exportCsv: "⬇ CSV",
-    exportCsvAll: "⬇ CSV (Mua hàng + Quỹ)",
+    exportCsv: "CSV",
+    exportCsvAll: "CSV (Mua hàng + Quỹ)",
     msgCsvExported: "Đã tải xuống {n} dòng.",
     msgCsvSkippedIn: "({n} giao dịch thu không được xuất)",
     msgCsvEmpty: "Không có dữ liệu để xuất.",
@@ -457,15 +457,15 @@ const I18N = {
     colAmountIncl: "Thành tiền (có thuế)",
     colProductType: "Loại hàng",
     colMethod: "Cách đăng ký",
-    colDelete: "Xóa",
+    colDelete: "Xoá",
     pagerSummary: "{from}–{to} / {total} dòng",
     pagerPerPage: "{n} dòng/trang",
     pagerAll: "Tất cả",
     txEmpty: "Chưa có giao dịch nào.",
     msgTxRegistered: "Đã đăng ký giao dịch.",
-    msgTxDeleted: "Đã xóa giao dịch.",
+    msgTxDeleted: "Đã xoá giao dịch.",
     msgRequiredFields: "Vui lòng nhập các trường bắt buộc.",
-    txDeleteConfirm: "Xóa giao dịch này?",
+    txDeleteConfirm: "Xoá giao dịch này?",
     colHomeStore: "Cửa hàng trực thuộc",
     colRateType: "Loại đơn giá",
     perDaySuffix: "/ngày",
@@ -476,7 +476,7 @@ const I18N = {
     chipIn: "Vào",
     chipOut: "Ra",
     chipBreakFmt: "Nghỉ {n}",
-    chipUnclosed: "⚠ Chưa ra",
+    chipUnclosed: "Chưa ra",
     dsReportTitle: "【Báo cáo doanh thu ngày】",
     dsReportSalesSection: "▼ Doanh thu",
     dsReportPaymentSection: "▼ Thanh toán",
@@ -490,9 +490,9 @@ const I18N = {
     editUserTitle: "Chỉnh sửa người dùng",
     editBtn: "Sửa",
     msgUserUpdated: "Đã cập nhật.",
-    noRateBanner: "⚠ Chưa cài đơn giá lương (chi phí nhân công = 0): {names}",
+    noRateBanner: "Chưa cài đơn giá lương (chi phí nhân công = 0): {names}",
     tabShiftGrid: "Bảng ca",
-    sgHint: "Chạm vào ô để đăng ký / xóa ca làm việc. Chạm vào ô ngân sách để nhập.",
+    sgHint: "Chạm vào ô để đăng ký / xoá ca làm việc. Chạm vào ô ngân sách để nhập.",
     sgStaffCount: "Số người",
     sgHoursRow: "Số giờ",
     sgLaborRow: "Chi phí NC (dự kiến)",
@@ -512,9 +512,9 @@ const I18N = {
     dashResvNet: "Đặt qua web",
     dashResvRatio: "Tỷ lệ khách có trong sổ",
     dashResvUpcoming: "Chưa đến (đã đặt)",
-    dashResvNoshow: "Không đến / Hủy",
+    dashResvNoshow: "Không đến / Huỷ",
     dashResvGroupsFmt: "{g} nhóm / {p} khách",
-    sgPositionsBtn: "⚙ Vị trí",
+    sgPositionsBtn: "Vị trí",
     posLabel: "Vị trí",
     posNone: "— Không chọn —",
     posModalTitle: "Cài đặt vị trí",
@@ -523,7 +523,7 @@ const I18N = {
     posAddBtn: "+ Thêm vị trí",
     sgBudgetPrompt: "Nhập ngân sách doanh thu của ngày (VND)",
     sgSelectStoreFirst: "Vui lòng chọn cửa hàng trước.",
-    sgPatternsBtn: "⚙ Mẫu ca",
+    sgPatternsBtn: "Mẫu ca",
   },
   ja: {
     appTitle: "勤怠システム",
@@ -633,7 +633,7 @@ const I18N = {
     addShiftTitle: "シフト登録",
     pickPattern: "シフトパターンを選択",
     customPattern: "カスタム",
-    editPatterns: "⚙ パターン編集",
+    editPatterns: "パターン編集",
     editPatternsTitle: "シフトパターン設定",
     patternLabel: "パターン",
     patternName: "名前",
@@ -752,7 +752,7 @@ const I18N = {
     laborCostModalTitle: "その他人件費の編集",
     otherLaborCostLabel: "その他人件費（賞与・臨時スタッフなど、従業員マスタに登録できない分）",
     otherLaborHint: "※ 基本給・交通費・駐車場代・社会保険・手当は従業員マスタと勤怠から自動計算されます。",
-    editLabel: "✎ 編集",
+    editLabel: "編集",
     msgSaved: "保存しました。",
     selectStore: "-- 店舗を選択 --",
     selectVendor: "-- 取引先を選択 --",
@@ -782,7 +782,7 @@ const I18N = {
     awayBadge: "応援",
     attSumTotal: "合計",
     attSumPeople: "{n} 名",
-    attUnclosedTitle: "⚠ 退勤打刻が済んでいない人がいます",
+    attUnclosedTitle: "退勤打刻が済んでいない人がいます",
     attUnclosedRow: "{name} — {store} — {at} に出勤（{hours} 時間経過）",
     attUnclosedHint: "このままだと全時間が人件費に計上されます。打刻を修正してください。",
     attMngTitle: "勤怠管理(一覧・修正)",
@@ -855,7 +855,7 @@ const I18N = {
     msgCopied: "{n} 件複製しました。",
     storeAll: "-- 全店舗 --",
     newEntry: "+ 新規登録",
-    pettyBanner: "💡 小口現金取引は科目・補助科目別に分類されます。",
+    pettyBanner: "小口現金取引は科目・補助科目別に分類されます。",
     pettyTotalIn: "入金合計",
     pettyTotalOut: "出金合計",
     totalQtyLabel: "数量合計",
@@ -909,13 +909,13 @@ const I18N = {
     catConsumablesCost: "消耗品費",
     catStaffMealCost: "まかない費",
     catFee: "手数料",
-    purchaseNameRule: "⚠ サプライヤーの納品書・出庫伝票と完全に一致する原材料名で入力してください。",
+    purchaseNameRule: "サプライヤーの納品書・出庫伝票と完全に一致する原材料名で入力してください。",
     unitPriceInclTax: "単価（税込）",
     paymentStatus: "支払状況",
     payStatusPaid: "支払済",
     payStatusUnpaid: "未払",
-    exportCsv: "⬇ CSV",
-    exportCsvAll: "⬇ CSV (仕入れ+小口)",
+    exportCsv: "CSV",
+    exportCsvAll: "CSV (仕入れ+小口)",
     msgCsvExported: "{n} 件をダウンロードしました。",
     msgCsvSkippedIn: "(小口の入金 {n} 件は対象外)",
     msgCsvEmpty: "出力するデータがありません。",
@@ -957,7 +957,7 @@ const I18N = {
     chipIn: "出",
     chipOut: "退",
     chipBreakFmt: "休 {n}回",
-    chipUnclosed: "⚠ 退勤未",
+    chipUnclosed: "退勤未",
     dsReportTitle: "【日次売上報告】",
     dsReportSalesSection: "▼ 売上",
     dsReportPaymentSection: "▼ 支払内訳",
@@ -971,7 +971,7 @@ const I18N = {
     editUserTitle: "ユーザー編集",
     editBtn: "編集",
     msgUserUpdated: "更新しました。",
-    noRateBanner: "⚠ 単価未設定(人件費0円で計算中): {names}",
+    noRateBanner: "単価未設定(人件費0円で計算中): {names}",
     tabShiftGrid: "シフト表",
     sgHint: "セルをタップしてシフトを登録・削除できます。売上予算のセルをタップすると入力できます。",
     sgStaffCount: "人数",
@@ -995,7 +995,7 @@ const I18N = {
     dashResvUpcoming: "未来店の予約",
     dashResvNoshow: "ノーショー / キャンセル",
     dashResvGroupsFmt: "{g}組 / {p}名",
-    sgPositionsBtn: "⚙ ポジション",
+    sgPositionsBtn: "ポジション",
     posLabel: "ポジション",
     posNone: "— 指定なし —",
     posModalTitle: "ポジション設定",
@@ -1004,7 +1004,7 @@ const I18N = {
     posAddBtn: "+ ポジションを追加",
     sgBudgetPrompt: "その日の売上予算を入力してください (VND)",
     sgSelectStoreFirst: "先に店舗を選択してください。",
-    sgPatternsBtn: "⚙ シフトパターン",
+    sgPatternsBtn: "シフトパターン",
   },
 };
 
@@ -1108,6 +1108,16 @@ document.querySelectorAll(".lang-btn").forEach((btn) => {
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
   document.getElementById(id).classList.add("active");
+}
+
+const ICON_PATHS = {
+  edit: "M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.500l4 4",
+  trash: "M4.500 7h15M9.500 7V4h5v3M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500",
+  settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 3.500v2.500M12 18v2.500M3.500 12H6M18 12h2.500M6 6l1.800 1.800M16.200 16.200 18 18M18 6l-1.800 1.800M7.800 16.200 6 18",
+};
+function setIcon(el, name, label) {
+  el.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON_PATHS[name]}"/></svg>`;
+  el.setAttribute("aria-label", label);
 }
 
 function showLoading(show) {
@@ -1900,6 +1910,11 @@ function closeDrawer() {
 function setActiveDrawerItem(target) {
   document.querySelectorAll(".drawer-item").forEach((el) => {
     el.classList.toggle("active", el.dataset.target === target);
+    if (el.dataset.target === target) {
+      const title = document.getElementById("screenTitle");
+      title.dataset.i18n = el.querySelector("[data-i18n]").dataset.i18n;
+      title.textContent = t(title.dataset.i18n);
+    }
   });
 }
 
@@ -4410,7 +4425,7 @@ function renderAttendanceSummary() {
 
     const roleKey = "position" + (r.role || "").charAt(0).toUpperCase() + (r.role || "").slice(1);
     const roleLbl = t(roleKey) !== roleKey ? t(roleKey) : (r.role || "");
-    const rateLabel = (r.rate ? "" : "⚠ ") + `${fmtVnd(r.rate)}/` +
+    const rateLabel = (r.rate ? "" : "! ") + `${fmtVnd(r.rate)}/` +
       t(r.rateType === "daily" ? "rateTypeDaily" : "rateTypeHourly");
     const subParts = [roleLbl];
     // 複数店舗が混在するときだけ店舗名を出す (全行同一店舗なら冗長なので省く)
@@ -4864,7 +4879,7 @@ function renderUserMasterList(list) {
     const edit = document.createElement("button");
     edit.type = "button";
     edit.className = "tx-card-edit";
-    edit.textContent = "✎";
+    setIcon(edit, "edit", t("editBtn"));
     edit.title = t("editBtn");
     edit.addEventListener("click", () => openUserEdit(u.id));
     card.appendChild(edit);
@@ -5410,17 +5425,17 @@ function renderDailySalesList(items) {
     }
     if (it.paymentCash) {
       const s = document.createElement("span");
-      s.textContent = `💴 ${fmtVndCompact(it.paymentCash)}`;
+      s.textContent = `${t("paymentCash")} ${fmtVndCompact(it.paymentCash)}`;
       row3.appendChild(s);
     }
     if (it.paymentQr) {
       const s = document.createElement("span");
-      s.textContent = `📱 ${fmtVndCompact(it.paymentQr)}`;
+      s.textContent = `${t("paymentQr")} ${fmtVndCompact(it.paymentQr)}`;
       row3.appendChild(s);
     }
     if (it.paymentCard) {
       const s = document.createElement("span");
-      s.textContent = `💳 ${fmtVndCompact(it.paymentCard)}`;
+      s.textContent = `${t("paymentCard")} ${fmtVndCompact(it.paymentCard)}`;
       row3.appendChild(s);
     }
     if (it.discountAmount) {
@@ -5454,7 +5469,7 @@ function renderDailySalesList(items) {
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
     copyBtn.className = "btn btn-ghost btn-sm";
-    copyBtn.textContent = "📋 " + t("copyReportBtn");
+    copyBtn.textContent = "" + t("copyReportBtn");
     copyBtn.addEventListener("click", async () => {
       const text = buildDailySalesReport(it);
       const ok = await copyTextToClipboard(text);
@@ -6680,7 +6695,7 @@ function renderAttDayPunches() {
     const editBtn = document.createElement("button");
     editBtn.type = "button";
     editBtn.className = "btn btn-ghost btn-sm";
-    editBtn.textContent = "✏️";
+    setIcon(editBtn, "edit", t("attEditTitle"));
     editBtn.title = t("attEditTitle");
     editBtn.addEventListener("click", () => {
       closeAttDayModal();
@@ -6692,7 +6707,7 @@ function renderAttDayPunches() {
     delBtn.type = "button";
     delBtn.className = "btn btn-ghost btn-sm";
     delBtn.style.color = "var(--danger)";
-    delBtn.textContent = "🗑";
+    setIcon(delBtn, "trash", t("deleteBtn"));
     delBtn.title = t("deleteBtn");
     delBtn.addEventListener("click", async () => {
       if (!confirm(t("msgDeleteConfirm"))) return;

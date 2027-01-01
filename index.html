@@ -8,7 +8,7 @@
   <!-- PWA: manifest, theme color, favicon -->
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="ROBATANARU.png">
-  <meta name="theme-color" content="#111827">
+  <meta name="theme-color" content="#1f1b18">
 
   <!-- iOS Safari "Add to Home Screen" — apple-touch-icon is required for the
        home-screen icon. iOS does not read the manifest's icons. -->
@@ -27,6 +27,7 @@
   <link rel="preconnect" href="https://script.google.com" crossorigin>
   <link rel="dns-prefetch" href="https://script.googleusercontent.com">
 
+  <link rel="stylesheet" href="pif-ui.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -36,7 +37,10 @@
       <span class="hamburger-line"></span>
       <span class="hamburger-line"></span>
     </button>
-    <div class="header-spacer"></div>
+    <div class="header-spacer">
+      <span class="header-name">PiF Vietnam</span>
+      <span id="screenTitle" class="header-screen" data-i18n="menuAttendance"></span>
+    </div>
     <div class="header-actions">
       <div class="lang-switch">
         <button data-lang="vi" class="lang-btn active">VI</button>
@@ -123,11 +127,11 @@
   <main id="app">
     <!-- Dashboard (kiosk) -->
     <section id="dashboardScreen" class="screen active">
+      <nav class="tab-bar tab-bar-main">
+        <button class="tab-btn active" data-tab="attendance" data-i18n="tabAttendance">Chấm công</button>
+        <button class="tab-btn" data-tab="shiftGrid" data-i18n="tabShiftGrid">Bảng ca</button>
+      </nav>
       <div class="card">
-        <nav class="tab-bar">
-          <button class="tab-btn active" data-tab="attendance" data-i18n="tabAttendance">Chấm công</button>
-          <button class="tab-btn" data-tab="shiftGrid" data-i18n="tabShiftGrid">Bảng ca</button>
-        </nav>
 
         <!-- Attendance tab -->
         <div id="tab-attendance" class="tab-panel active">
@@ -174,8 +178,8 @@
               <input type="month" id="sgMonthInput" class="tx-input att-month-input" />
               <button type="button" id="sgNextMonth" class="btn btn-ghost month-btn">»</button>
               <button type="button" id="sgThisMonth" class="btn btn-ghost btn-sm" data-i18n="dashRangeThisMonth">今月</button>
-              <button type="button" id="sgPositionsBtn" class="btn btn-ghost btn-sm" data-i18n="sgPositionsBtn">⚙ ポジション</button>
-              <button type="button" id="sgPatternsBtn" class="btn btn-ghost btn-sm" data-i18n="sgPatternsBtn">⚙ シフトパターン</button>
+              <button type="button" id="sgPositionsBtn" class="btn btn-ghost btn-sm" data-i18n="sgPositionsBtn">ポジション</button>
+              <button type="button" id="sgPatternsBtn" class="btn btn-ghost btn-sm" data-i18n="sgPatternsBtn">シフトパターン</button>
             </div>
           </div>
           <div id="sgLegend" class="sg-legend"></div>
@@ -203,7 +207,7 @@
             <div class="pattern-strip-clip">
               <div id="patternStrip" class="pattern-strip"></div>
             </div>
-            <button type="button" id="editPatternsBtn" class="pattern-edit-btn" aria-label="Edit patterns">⚙</button>
+            <button type="button" id="editPatternsBtn" class="pattern-edit-btn" aria-label="Edit patterns"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM12 3.500v2.500M12 18v2.500M3.500 12H6M18 12h2.500M6 6l1.800 1.800M16.200 16.200 18 18M18 6l-1.800 1.800M7.800 16.200 6 18"/></svg></button>
           </div>
 
           <div id="armedHint" class="armed-hint" data-i18n="hintIdle">
@@ -244,7 +248,7 @@
           <div id="weekGrid" class="week-grid"></div>
           <div id="userLegend" class="user-legend"></div>
           <div class="cal-hint muted" data-i18n="manageHint">
-            Bấm vào ca để xóa
+            Bấm vào ca để xoá
           </div>
         </div>
       </div>
@@ -421,7 +425,7 @@
           </div>
 
           <button type="submit" id="registerSubmitBtn" class="btn btn-primary" data-i18n="registerBtn">Đăng ký</button>
-          <button type="button" id="cancelRegisterBtn" class="btn btn-ghost btn-block" data-i18n="cancel">Hủy</button>
+          <button type="button" id="cancelRegisterBtn" class="btn btn-ghost btn-block" data-i18n="cancel">Huỷ</button>
         </form>
       </div>
     </section>
@@ -438,7 +442,6 @@
           <span data-i18n="dashInfoBanner">Doanh thu bao gồm POS外売上 + chi phí nhân công bao gồm その他人件費. Số tiền nhập từ giao dịch quỹ tiền mặt sẽ được phản ánh tự động.</span>
         </div>
 
-        <h2 data-i18n="dashTitle">Bảng điều khiển cửa hàng</h2>
 
         <div class="dash-toolbar">
           <select id="dashStoreFilter" class="tx-input"></select>
@@ -474,7 +477,6 @@
     <!-- Attendance management screen (月間カレンダー表示) -->
     <section id="attendanceManageScreen" class="screen">
       <div class="card">
-        <h2 data-i18n="attMngTitle">勤怠管理</h2>
 
         <!-- 退勤忘れ警告 (該当者がいるときだけJSで表示) -->
         <div id="attUnclosedBanner" class="att-unclosed-banner hidden"></div>
@@ -496,7 +498,7 @@
           <input type="month" id="attMngMonthInput" class="tx-input att-month-input" />
           <button type="button" id="attMngNextMonth" class="btn btn-ghost month-btn">»</button>
           <button type="button" id="attMngThisMonthBtn" class="btn btn-ghost btn-sm" data-i18n="dashRangeThisMonth">今月</button>
-          <button type="button" id="attMngExportBtn" class="btn btn-ghost btn-sm" data-i18n="exportCsv">⬇ CSV</button>
+          <button type="button" id="attMngExportBtn" class="btn btn-ghost btn-sm" data-i18n="exportCsv">CSV</button>
         </div>
 
         <!-- 月間サマリ: 総労働時間 / 出勤日数 -->
@@ -518,7 +520,6 @@
     <!-- 勤怠集計 (従業員別 × 店舗別) -->
     <section id="attendanceSummaryScreen" class="screen">
       <div class="card">
-        <h2 data-i18n="attSumTitle">勤怠集計</h2>
         <div class="dash-info-banner">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10"/>
@@ -537,7 +538,7 @@
           </div>
           <div class="tx-actions">
             <div class="tx-export-group">
-              <button type="button" id="attSumExportBtn" class="btn btn-ghost tx-export-btn" data-i18n="exportCsv">⬇ CSV</button>
+              <button type="button" id="attSumExportBtn" class="btn btn-ghost tx-export-btn" data-i18n="exportCsv">CSV</button>
             </div>
           </div>
         </div>
@@ -658,7 +659,6 @@
     <!-- Master data screen (stores + vendors) -->
     <section id="masterScreen" class="screen">
       <div class="card">
-        <h2 data-i18n="masterTitle">Dữ liệu chính</h2>
 
         <nav class="tab-bar">
           <button class="tab-btn active" data-master-tab="store" data-i18n="masterTabStore">Cửa hàng</button>
@@ -695,7 +695,6 @@
     <!-- Transaction screen (purchases + petty cash) -->
     <section id="transactionScreen" class="screen">
       <div class="card">
-        <h2 data-i18n="txTitle">Đăng ký giao dịch</h2>
 
         <nav class="tab-bar">
           <button class="tab-btn active" data-tx-tab="purchase" data-i18n="txTabPurchase">Mua hàng</button>
@@ -724,8 +723,8 @@
             <div class="tx-actions">
               <button type="button" id="newPurchaseBtn" class="btn btn-primary tx-new-btn" data-i18n="newEntry">+ Đăng ký mới</button>
               <div class="tx-export-group">
-                <button type="button" id="exportPurchaseCsvBtn" class="btn btn-ghost tx-export-btn" data-i18n="exportCsv">⬇ CSV</button>
-                <button type="button" id="exportAllCsvFromPurchaseBtn" class="btn btn-ghost tx-export-btn" data-i18n="exportCsvAll">⬇ CSV (Mua hàng + Quỹ)</button>
+                <button type="button" id="exportPurchaseCsvBtn" class="btn btn-ghost tx-export-btn" data-i18n="exportCsv">CSV</button>
+                <button type="button" id="exportAllCsvFromPurchaseBtn" class="btn btn-ghost tx-export-btn" data-i18n="exportCsvAll">CSV (Mua hàng + Quỹ)</button>
               </div>
             </div>
           </div>
@@ -744,7 +743,7 @@
         <!-- Petty cash tab -->
         <div id="tx-tab-petty" class="tx-tab-panel">
           <div class="petty-banner" data-i18n="pettyBanner">
-            💡 Giao dịch quỹ tiền mặt được phân loại theo khoản mục / khoản mục phụ.
+            Giao dịch quỹ tiền mặt được phân loại theo khoản mục / khoản mục phụ.
           </div>
           <div class="tx-toolbar">
             <div class="tx-filters">
@@ -760,8 +759,8 @@
             <div class="tx-actions">
               <button type="button" id="newPettyBtn" class="btn btn-primary tx-new-btn" data-i18n="newEntry">+ Đăng ký mới</button>
               <div class="tx-export-group">
-                <button type="button" id="exportPettyCsvBtn" class="btn btn-ghost tx-export-btn" data-i18n="exportCsv">⬇ CSV</button>
-                <button type="button" id="exportAllCsvFromPettyBtn" class="btn btn-ghost tx-export-btn" data-i18n="exportCsvAll">⬇ CSV (Mua hàng + Quỹ)</button>
+                <button type="button" id="exportPettyCsvBtn" class="btn btn-ghost tx-export-btn" data-i18n="exportCsv">CSV</button>
+                <button type="button" id="exportAllCsvFromPettyBtn" class="btn btn-ghost tx-export-btn" data-i18n="exportCsvAll">CSV (Mua hàng + Quỹ)</button>
               </div>
             </div>
           </div>
@@ -869,7 +868,7 @@
       <button type="button" class="modal-close" id="purchaseClose">&times;</button>
       <h3 data-i18n="purchaseModalTitle">Đăng ký mua hàng</h3>
       <!-- 2026-09-10 運用ルール: 原材料名は納品書・出庫伝票と完全一致させる -->
-      <div class="name-rule-banner" data-i18n="purchaseNameRule">⚠ サプライヤーの納品書・出庫伝票と完全に一致する原材料名で入力してください。</div>
+      <div class="name-rule-banner" data-i18n="purchaseNameRule">サプライヤーの納品書・出庫伝票と完全に一致する原材料名で入力してください。</div>
       <form id="purchaseForm">
         <!-- 合計はモーダル最上部に固定表示 (入力中も常に見える) -->
         <div class="tx-summary-box tx-summary-top">
@@ -921,7 +920,7 @@
         <button type="button" id="pAddItem" class="btn btn-ghost btn-block btn-add-item" data-i18n="addItemBtn">+ アイテムを追加</button>
 
         <button type="submit" class="btn btn-primary" id="pSubmitBtn" data-i18n="registerBtn">Đăng ký</button>
-        <button type="button" class="btn btn-ghost btn-block" data-i18n="cancel" id="purchaseCancel">Hủy</button>
+        <button type="button" class="btn btn-ghost btn-block" data-i18n="cancel" id="purchaseCancel">Huỷ</button>
       </form>
 
       <!-- 仕入アイテム1件分のテンプレート -->
@@ -1031,7 +1030,7 @@
         </div>
 
         <button type="submit" class="btn btn-primary" id="cSubmitBtn" data-i18n="registerBtn">Đăng ký</button>
-        <button type="button" class="btn btn-ghost btn-block" data-i18n="cancel" id="pettyCancel">Hủy</button>
+        <button type="button" class="btn btn-ghost btn-block" data-i18n="cancel" id="pettyCancel">Huỷ</button>
       </form>
 
       <!-- 小口アイテム1件分のテンプレート -->
@@ -1116,7 +1115,7 @@
         <input type="text" id="sNote" maxlength="200" autocomplete="off" />
 
         <button type="submit" class="btn btn-primary" data-i18n="registerBtn">Đăng ký</button>
-        <button type="button" id="storeCancel" class="btn btn-ghost btn-block" data-i18n="cancel">Hủy</button>
+        <button type="button" id="storeCancel" class="btn btn-ghost btn-block" data-i18n="cancel">Huỷ</button>
       </form>
     </div>
   </div>
@@ -1144,7 +1143,7 @@
         <input type="text" id="vNote" maxlength="200" autocomplete="off" />
 
         <button type="submit" class="btn btn-primary" data-i18n="registerBtn">Đăng ký</button>
-        <button type="button" id="vendorCancel" class="btn btn-ghost btn-block" data-i18n="cancel">Hủy</button>
+        <button type="button" id="vendorCancel" class="btn btn-ghost btn-block" data-i18n="cancel">Huỷ</button>
       </form>
     </div>
   </div>
@@ -1252,7 +1251,7 @@
         </div>
 
         <button type="submit" class="btn btn-primary" data-i18n="saveBtn">Lưu</button>
-        <button type="button" id="dailySalesCancel" class="btn btn-ghost btn-block" data-i18n="cancel">Hủy</button>
+        <button type="button" id="dailySalesCancel" class="btn btn-ghost btn-block" data-i18n="cancel">Huỷ</button>
       </form>
     </div>
   </div>
@@ -1326,7 +1325,7 @@
         <input type="text" id="mtNote" maxlength="200" />
 
         <button type="submit" class="btn btn-primary" data-i18n="saveBtn">Lưu</button>
-        <button type="button" id="monthlyTargetCancel" class="btn btn-ghost btn-block" data-i18n="cancel">Hủy</button>
+        <button type="button" id="monthlyTargetCancel" class="btn btn-ghost btn-block" data-i18n="cancel">Huỷ</button>
       </form>
     </div>
   </div>
@@ -1350,7 +1349,7 @@
         </div>
 
         <button type="submit" class="btn btn-primary" data-i18n="saveBtn">Lưu</button>
-        <button type="button" id="laborCostCancel" class="btn btn-ghost btn-block" data-i18n="cancel">Hủy</button>
+        <button type="button" id="laborCostCancel" class="btn btn-ghost btn-block" data-i18n="cancel">Huỷ</button>
       </form>
     </div>
   </div>
@@ -1365,7 +1364,7 @@
         <label><span data-i18n="locationName">Tên khu vực</span><span class="required">*</span></label>
         <input type="text" id="locName" required maxlength="40" autocomplete="off" placeholder="Ví dụ: Kho, kệ đồ uống..." data-i18n-placeholder="locNamePlaceholder" />
         <button type="submit" class="btn btn-primary" data-i18n="saveBtn">Lưu</button>
-        <button type="button" id="locationCancel" class="btn btn-ghost btn-block" data-i18n="cancel">Hủy</button>
+        <button type="button" id="locationCancel" class="btn btn-ghost btn-block" data-i18n="cancel">Huỷ</button>
       </form>
     </div>
   </div>
@@ -1377,7 +1376,7 @@
       <button type="button" class="modal-close" id="stkAddItemClose">&times;</button>
       <h3 data-i18n="stkAddItemTitle">Thêm sản phẩm</h3>
 
-      <input type="text" id="stkItemSearch" class="tx-input" placeholder="🔍 Tìm sản phẩm..." />
+      <input type="text" id="stkItemSearch" class="tx-input" placeholder="Tìm sản phẩm..." />
 
       <h4 class="form-section" data-i18n="stkFromInventory">Từ danh sách đã có</h4>
       <div id="stkInventoryList" class="stk-suggestion-list"></div>
@@ -1445,7 +1444,7 @@
       <input type="text" id="modalNote" maxlength="100" />
 
       <button type="button" id="modalSubmitBtn" class="btn btn-primary" data-i18n="registerShiftBtn">Đăng ký ca</button>
-      <button type="button" id="modalCancelBtn" class="btn btn-ghost btn-block" data-i18n="cancel">Hủy</button>
+      <button type="button" id="modalCancelBtn" class="btn btn-ghost btn-block" data-i18n="cancel">Huỷ</button>
     </div>
   </div>
 
@@ -1457,7 +1456,7 @@
       <h3 data-i18n="editPatternsTitle">Cài đặt mẫu ca</h3>
       <form id="patternsForm" class="patterns-form"></form>
       <button type="button" id="patternsSaveBtn" class="btn btn-primary" data-i18n="saveBtn">Lưu</button>
-      <button type="button" id="patternsCancelBtn" class="btn btn-ghost btn-block" data-i18n="cancel">Hủy</button>
+      <button type="button" id="patternsCancelBtn" class="btn btn-ghost btn-block" data-i18n="cancel">Huỷ</button>
     </div>
   </div>
 

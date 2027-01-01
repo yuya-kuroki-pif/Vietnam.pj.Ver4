@@ -33,6 +33,14 @@ try {
   await page.waitForTimeout(1500);
   assert.deepEqual(errors, [], "画面のスクリプトでエラー");
   assert.ok(await page.locator("#menuToggleBtn").isVisible(), "メニューが見えない");
+  // 共通の色 (pif-ui.css) が読み込まれ、上の行に画面の名前が出ている
+  assert.notEqual(await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue("--pif-primary").trim()), "", "pif-ui.css が読めていない");
+  assert.ok((await page.locator("#screenTitle").textContent()).trim(), "画面の名前が空");
+  // 従業員を選ぶ前は、どの打刻ボタンも押せない
+  assert.deepEqual(await page.evaluate(() =>
+    ["clockInBtn", "breakStartBtn", "breakEndBtn", "clockOutBtn"].map((id) => document.getElementById(id).disabled)),
+    [true, true, true, true]);
 
   // シフトパターンの値は文字として表示する
   const injected = await page.evaluate(() => {
