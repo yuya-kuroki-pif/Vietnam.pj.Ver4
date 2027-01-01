@@ -1,0 +1,53 @@
+/* =====================================================================
+   PIF 共通の見た目（PIF POS のレジに合わせる）
+   元: yuya-kuroki-pif/pos_mobileordar の apps/terminal/src/app/globals.css（2026-12-31）
+   予約台帳と Vietnam.pj.Ver4 に同じファイルを置く。片方だけ直さない。
+   色を変えるときは、先に POS で決めてから 3 つとも変える。
+   ===================================================================== */
+:root {
+  /* 地・面・線 */
+  --pif-bg: #f5f5f5;
+  --pif-panel: #ffffff;
+  --pif-subtle: #f7f6f4;          /* 押したとき・行に触れたとき */
+  --pif-line: #e8e8e8;            /* カード・表の線 */
+  --pif-line-strong: #cfc9c1;     /* 入力欄・白いボタンの線 */
+
+  /* 文字 */
+  --pif-text: #14110f;
+  --pif-text-sub: #5a524b;        /* 説明・表の見出し */
+  --pif-text-faint: #7d746c;      /* 補足。13px 未満では使わない */
+
+  /* 差し色は 1 色。主の操作・選択中・リンクだけに使う */
+  --pif-primary: #0369a1;
+  --pif-primary-dark: #075985;
+  --pif-primary-soft: #e0f2fe;
+  --pif-nav-active: #14110f;      /* 上の行で選んでいる区画・言語 */
+
+  /* 状態。文字を載せる色は、白との比が 4.5 以上 */
+  --pif-ok: #047857;        --pif-ok-soft: #d1fae5;
+  --pif-warn: #faad14;            /* 上に載せる文字は黒 */
+  --pif-wait: #fa8c16;            /* 帯・枠。文字を載せるなら下の wait-text */
+  --pif-wait-text: #b45309; --pif-wait-soft: #fff7e6;
+  --pif-danger: #dc2626;    --pif-danger-soft: #fef2f2;
+  --pif-done: #737373;      --pif-done-soft: #f0f0f0;
+
+  /* 形 */
+  --pif-radius: 8px;              /* ボタン・入力欄・カード */
+  --pif-radius-lg: 12px;          /* 卓のカード・ダイアログ */
+  --pif-shadow: 0 1px 3px rgb(0 0 0 / .10), 0 1px 2px -1px rgb(0 0 0 / .10);
+  --pif-shadow-dialog: 0 20px 25px -5px rgb(0 0 0 / .10), 0 8px 10px -6px rgb(0 0 0 / .10);
+  --pif-tap: 44px;                /* 押せるものの最小 */
+  --pif-control: 48px;            /* ボタン・入力欄の高さ */
+
+  --pif-font: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', Meiryo,
+    system-ui, -apple-system, sans-serif;
+}
+
+/* お客様が見る画面（予約サイト）だけ。モバイルオーダーと同じ暖色にする */
+.pif-guest {
+  --pif-bg: #f7f6f4;
+  --pif-line: #e8e5e0;
+  --pif-primary: #e04613;         /* 大きく太い文字のボタンに使う */
+  --pif-primary-dark: #b93512;    /* 小さい文字・リンクはこちら */
+  --pif-primary-soft: #fff5ed;
+}

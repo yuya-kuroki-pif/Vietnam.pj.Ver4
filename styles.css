@@ -5,23 +5,26 @@
 }
 
 :root {
-  --primary: #2563eb;
-  --primary-dark: #1d4ed8;
-  --success: #16a34a;
-  --warning: #d97706;
-  --danger: #dc2626;
-  --bg: #f3f4f6;
-  --card: #ffffff;
-  --text: #111827;
-  --muted: #6b7280;
-  --border: #e5e7eb;
-  --radius: 12px;
-  --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --primary: var(--pif-primary);
+  --primary-dark: var(--pif-primary-dark);
+  --success: var(--pif-ok);
+  --warning: var(--pif-wait-text);
+  --danger: var(--pif-danger);
+  --bg: var(--pif-bg);
+  --card: var(--pif-panel);
+  --text: var(--pif-text);
+  --muted: var(--pif-text-sub);
+  --border: var(--pif-line);
+  --radius: var(--pif-radius-lg);
+  --shadow: var(--pif-shadow);
+  --header-h: 60px;
+  /* 薄い色の面に載せる赤い文字。--danger (#dc2626) は薄い赤の上で比が 4.4 しかない */
+  --danger-text: #b91c1c;
 }
 
 html, body {
   height: 100%;
-  font-family: "Segoe UI", "Hiragino Sans", "Yu Gothic UI", "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--pif-font);
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
@@ -29,22 +32,25 @@ html, body {
 }
 
 .app-header {
-  background: #111827;
-  color: #fff;
+  background: linear-gradient(#1f1b18 env(safe-area-inset-top, 0px), var(--card) 0);
+  color: var(--text);
   /* Pad for the notch / status bar / dynamic island when running as a
      PWA in standalone mode. env(safe-area-inset-top) is 0 in regular
      browser tabs so this is a no-op there. */
-  padding-top: calc(14px + env(safe-area-inset-top));
-  padding-bottom: 14px;
-  padding-left: calc(20px + env(safe-area-inset-left));
-  padding-right: calc(20px + env(safe-area-inset-right));
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: 0;
+  padding-left: calc(8px + env(safe-area-inset-left));
+  padding-right: calc(12px + env(safe-area-inset-right));
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-shadow: var(--shadow);
+  box-shadow: none;
   position: sticky;
   top: 0;
   z-index: 10;
+  border-bottom: 1px solid var(--border);
+  min-height: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+  gap: 8px;
 }
 
 .app-header h1 {
@@ -54,13 +60,19 @@ html, body {
   margin-left: 4px;
 }
 
-.header-spacer { flex: 1; }
+.header-spacer { flex: 1; min-width: 0; line-height: 1.3; }
+.header-name { display: block; font-size: 16px; font-weight: 700; }
+.header-screen { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 600px) {
+  .header-spacer { display: flex; align-items: center; gap: 12px; }
+  .header-screen { padding-left: 12px; border-left: 1px solid var(--pif-line-strong); font-size: 15px; }
+}
 
 .menu-toggle {
   background: transparent;
   border: none;
-  width: 36px;
-  height: 36px;
+  width: var(--pif-tap);
+  height: var(--pif-tap);
   padding: 0;
   display: inline-flex;
   flex-direction: column;
@@ -68,17 +80,17 @@ html, body {
   align-items: center;
   gap: 4px;
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: var(--pif-radius);
 }
 
-.menu-toggle:hover { background: rgba(255, 255, 255, 0.15); }
-.menu-toggle:active { background: rgba(255, 255, 255, 0.25); }
+.menu-toggle:hover,
+.menu-toggle:active { background: var(--pif-subtle); }
 
 .menu-toggle .hamburger-line {
   display: block;
   width: 22px;
-  height: 2.5px;
-  background: #fff;
+  height: 2px;
+  background: var(--text);
   border-radius: 2px;
 }
 
@@ -104,30 +116,33 @@ html, body {
   background: rgba(255, 255, 255, 0.25);
 }
 
-.btn-block { margin-top: 10px; width: 100%; }
+.btn-block,
+.btn-ghost.btn-block { margin-top: 10px; width: 100%; }
 
 .lang-switch {
   display: flex;
   gap: 4px;
-  background: rgba(255, 255, 255, 0.15);
+  background: none;
   border-radius: 8px;
-  padding: 3px;
+  padding: 0;
 }
 
 .lang-btn {
   background: transparent;
-  color: #fff;
+  color: var(--muted);
   border: none;
   padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 600;
+  border-radius: var(--pif-radius);
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
+  min-width: var(--pif-tap);
+  min-height: var(--pif-tap);
 }
 
 .lang-btn.active {
-  background: #fff;
-  color: #111827;
+  background: var(--pif-nav-active);
+  color: #fff;
 }
 
 main {
@@ -158,27 +173,28 @@ main {
 .card {
   background: var(--card);
   border-radius: var(--radius);
-  padding: 24px 20px;
-  box-shadow: var(--shadow);
+  padding: 16px;
+  box-shadow: none;
+  border: 1px solid var(--border);
 }
 
 .card h2 {
-  font-size: 22px;
-  margin-bottom: 18px;
-  text-align: center;
+  font-size: 18px;
+  margin-bottom: 14px;
+  text-align: left;
 }
 
 .card h3 {
   font-size: 15px;
   margin: 20px 0 10px;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 form label {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   margin-bottom: 6px;
   color: var(--muted);
@@ -188,28 +204,29 @@ form input,
 form select {
   width: 100%;
   padding: 12px 14px;
-  font-size: 15px;
-  border: 1px solid var(--border);
+  font-size: 16px;
+  border: 1px solid var(--pif-line-strong);
   border-radius: 8px;
   margin-bottom: 14px;
   transition: border-color 0.15s;
-  background: #fff;
+  background: var(--card);
   color: var(--text);
   font-family: inherit;
+  min-height: var(--pif-control);
 }
 
 form input:focus,
 form select:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px rgb(3 105 161 / .15);
 }
 
 .form-section {
   font-size: 13px;
   font-weight: 700;
   color: var(--primary);
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.6px;
   margin: 18px 0 10px;
   padding-bottom: 6px;
@@ -224,10 +241,12 @@ form select:focus {
   gap: 10px;
 }
 
-.form-row-2 > div { display: flex; flex-direction: column; }
+.form-row-2 > div { display: flex; flex-direction: column; min-width: 0; }
+.form-row-2 input,
+.form-row-2 select { min-width: 0; }
 
 .required {
-  color: var(--danger);
+  color: var(--danger-text);
   margin-left: 2px;
 }
 
@@ -239,24 +258,28 @@ form select:focus {
   display: block;
   width: 100%;
   padding: 12px 16px;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--pif-radius);
   cursor: pointer;
   transition: filter 0.15s, transform 0.05s;
+  min-height: var(--pif-control);
 }
 
 .btn:active {
   transform: scale(0.98);
 }
 
-.btn:hover:not(:disabled) {
-  filter: brightness(0.95);
+/* タッチの端末では、押したあとも暗いまま残るので、マウスのときだけ */
+@media (hover: hover) {
+  .btn:hover:not(:disabled) { filter: brightness(0.95); }
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 1;
+  background: var(--pif-done-soft);
+  color: var(--muted);
   cursor: not-allowed;
 }
 
@@ -265,12 +288,13 @@ form select:focus {
 .btn-warning { background: var(--warning); color: #fff; }
 .btn-danger  { background: var(--danger);  color: #fff; }
 .btn-ghost {
-  background: transparent;
-  color: var(--muted);
-  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--pif-line-strong);
   width: auto;
   padding: 6px 12px;
-  font-size: 13px;
+  font-size: 14px;
+  min-height: var(--pif-tap);
 }
 
 .link-row {
@@ -302,11 +326,11 @@ form select:focus {
 
 .admin-badge {
   display: inline-block;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.6px;
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--pif-wait-soft);
+  color: var(--pif-wait-text);
   padding: 2px 7px;
   border-radius: 4px;
 }
@@ -326,18 +350,32 @@ form select:focus {
   background: transparent;
   border: none;
   padding: 10px 8px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--muted);
   cursor: pointer;
   border-bottom: 2px solid transparent;
   white-space: nowrap;
+  min-height: var(--pif-control);
 }
 
 .tab-btn.active {
   color: var(--primary);
   border-bottom-color: var(--primary);
 }
+
+.tab-bar-main {
+  position: sticky;
+  top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+  z-index: 9;
+  margin: -20px calc(50% - 50vw) 16px;
+  padding: 0 max(8px, env(safe-area-inset-left));
+  background: var(--card);
+}
+.tab-bar-main .tab-btn { flex: 0 0 auto; padding: 0 16px; }
+
+/* 打刻のボタン: 押せるものにだけ色が付く。灰色のときは線も消す */
+.actions .btn { min-height: 64px; font-size: 17px; padding: 8px; }
 
 .tab-panel { display: none; }
 .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
@@ -348,21 +386,21 @@ form select:focus {
 
 .picker-label {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--muted);
   margin-bottom: 6px;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .user-picker {
   width: 100%;
   padding: 12px 14px;
   font-size: 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--pif-line-strong);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
   color: var(--text);
   appearance: none;
   -webkit-appearance: none;
@@ -371,12 +409,13 @@ form select:focus {
   background-position: right 14px center;
   background-size: 10px;
   padding-right: 36px;
+  min-height: var(--pif-control);
 }
 
 .user-picker:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px rgb(3 105 161 / .15);
 }
 
 .shift-form .time-row {
@@ -438,7 +477,7 @@ form select:focus {
   font-weight: 600;
 }
 
-.shift-delete:hover { background: #fee2e2; }
+.shift-delete:hover { background: var(--pif-danger-soft); }
 
 .month-nav {
   display: flex;
@@ -449,10 +488,11 @@ form select:focus {
 }
 
 .month-btn {
-  width: 40px;
+  width: var(--pif-tap);
   font-size: 16px;
   font-weight: 700;
   padding: 6px 0;
+  flex: 0 0 var(--pif-tap);
 }
 
 .month-label {
@@ -490,18 +530,18 @@ form select:focus {
 .status-badge {
   display: block;
   text-align: center;
-  padding: 8px 14px;
-  border-radius: 999px;
+  padding: 6px 12px;
+  border-radius: 4px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   margin: 0 auto 18px;
   width: fit-content;
 }
 
-.status-out      { background: #f3f4f6; color: #6b7280; }
-.status-working  { background: #dcfce7; color: #166534; }
-.status-break    { background: #fef3c7; color: #92400e; }
-.status-finished { background: #dbeafe; color: #1e40af; }
+.status-out      { background: var(--pif-done-soft); color: var(--pif-text-sub); }
+.status-working  { background: var(--pif-ok-soft); color: var(--pif-ok); }
+.status-break    { background: var(--pif-wait-soft); color: var(--pif-wait-text); }
+.status-finished { background: var(--pif-done-soft); color: var(--pif-text); }
 
 .actions {
   display: grid;
@@ -550,17 +590,19 @@ form select:focus {
   bottom: calc(30px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%) translateY(80px);
-  background: #111827;
+  background: var(--pif-nav-active);
   color: #fff;
-  padding: 12px 20px;
-  border-radius: 8px;
-  font-size: 14px;
+  padding: 14px 20px;
+  border-radius: var(--pif-radius);
+  font-size: 16px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s, transform 0.2s;
   z-index: 100;
   max-width: 90%;
   text-align: center;
+  font-weight: 700;
+  width: max-content;
 }
 
 .toast.show {
@@ -616,14 +658,15 @@ form select:focus {
 }
 
 .btn-mini {
-  background: transparent;
-  border: 1px solid var(--border);
+  background: var(--card);
+  border: 1px solid var(--pif-line-strong);
   color: var(--text);
   padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
+  border-radius: var(--pif-radius);
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
+  min-height: var(--pif-tap);
 }
 
 .btn-mini:hover { background: var(--bg); }
@@ -632,13 +675,13 @@ form select:focus {
   border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
-  background: #fff;
+  background: var(--card);
 }
 
 .cal-weekdays {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  background: #f9fafb;
+  background: var(--pif-subtle);
   border-bottom: 1px solid var(--border);
 }
 
@@ -648,10 +691,10 @@ form select:focus {
   font-size: 11px;
   font-weight: 700;
   color: var(--muted);
-  text-transform: uppercase;
+  text-transform: none;
 }
 
-.cal-weekday.sun { color: var(--danger); }
+.cal-weekday.sun { color: var(--danger-text); }
 .cal-weekday.sat { color: var(--primary); }
 
 .cal-grid {
@@ -669,25 +712,25 @@ form select:focus {
   border-bottom: 1px solid var(--border);
   padding: 4px 4px 2px;
   cursor: pointer;
-  background: #fff;
+  background: var(--card);
   transition: background 0.1s;
   display: flex;
   flex-direction: column;
 }
 
-.cal-day:hover { background: #f3f4f6; }
+.cal-day:hover { background: var(--pif-subtle); }
 .cal-day:nth-child(7n) { border-right: none; }
 
 .cal-day.cal-other-month {
-  color: #d1d5db;
-  background: #fafafa;
+  color: var(--muted);
+  background: var(--pif-subtle);
   cursor: default;
 }
 
-.cal-day.cal-other-month:hover { background: #fafafa; }
+.cal-day.cal-other-month:hover { background: var(--pif-subtle); }
 
-.cal-day.cal-today { background: #eff6ff; }
-.cal-day.cal-today:hover { background: #dbeafe; }
+.cal-day.cal-today { background: var(--pif-primary-soft); }
+.cal-day.cal-today:hover { background: var(--pif-primary-soft); }
 
 .cal-day-num {
   font-size: 12px;
@@ -707,7 +750,7 @@ form select:focus {
 }
 
 .cal-shift-chip {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   color: #fff;
   padding: 2px 4px;
@@ -730,7 +773,7 @@ form select:focus {
 }
 
 .cal-shift-more {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted);
   font-weight: 600;
 }
@@ -794,7 +837,7 @@ form select:focus {
   justify-content: center;
   padding: 10px 12px;
   border: 2px solid var(--border);
-  background: #fff;
+  background: var(--card);
   border-radius: 8px;
   cursor: pointer;
   font-family: inherit;
@@ -848,7 +891,7 @@ form select:focus {
 }
 
 .pattern-strip-chip.armed .pattern-strip-chip-name { color: #fff; }
-.pattern-strip-chip.armed .pattern-strip-chip-name::before { background: #fff; }
+.pattern-strip-chip.armed .pattern-strip-chip-name::before { background: var(--card); }
 .pattern-strip-chip.armed .pattern-strip-chip-time { color: rgba(255, 255, 255, 0.95); }
 
 .pattern-edit-btn {
@@ -856,7 +899,7 @@ form select:focus {
   align-self: stretch;
   width: 48px;
   border: 1px solid var(--border);
-  background: #fff;
+  background: var(--card);
   border-radius: 8px;
   font-size: 18px;
   color: var(--muted);
@@ -873,15 +916,15 @@ form select:focus {
   font-weight: 600;
   color: var(--muted);
   padding: 8px 10px;
-  background: #f9fafb;
+  background: var(--pif-subtle);
   border-radius: 6px;
   margin-bottom: 10px;
 }
 
 .armed-hint.active {
-  background: #fffbeb;
-  color: #b45309;
-  border: 1px dashed #fbbf24;
+  background: var(--pif-wait-soft);
+  color: var(--pif-wait-text);
+  border: 1px dashed var(--pif-wait);
 }
 
 /* Visual cue on calendar when armed */
@@ -890,7 +933,7 @@ form select:focus {
 }
 
 .calendar.armed .cal-day:not(.cal-other-month):active {
-  background: rgba(37, 99, 235, 0.12);
+  background: rgb(3 105 161 / .15);
 }
 
 /* ============================================================
@@ -917,13 +960,13 @@ form select:focus {
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgb(0 0 0 / .5);
 }
 
 .modal-card {
   position: relative;
-  background: #fff;
-  border-radius: 12px;
+  background: var(--card);
+  border-radius: var(--pif-radius-lg);
   padding: 22px 20px 18px;
   width: 100%;
   max-width: 440px;
@@ -934,21 +977,23 @@ form select:focus {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--pif-shadow-dialog);
 }
 
 .modal-close {
   position: absolute;
-  top: 8px;
-  right: 10px;
+  top: 4px;
+  right: 4px;
   background: transparent;
   border: none;
   font-size: 26px;
   line-height: 1;
   color: var(--muted);
   cursor: pointer;
-  padding: 4px 10px;
-  border-radius: 6px;
+  padding: 0;
+  border-radius: var(--pif-radius);
+  width: var(--pif-tap);
+  height: var(--pif-tap);
 }
 
 .modal-close:hover { background: var(--bg); }
@@ -979,7 +1024,7 @@ form select:focus {
   align-items: center;
   padding: 8px 10px;
   border-radius: 6px;
-  background: #f3f4f6;
+  background: var(--pif-subtle);
   margin-bottom: 4px;
   font-size: 13px;
 }
@@ -1010,18 +1055,18 @@ form select:focus {
   padding: 10px 12px;
   border-radius: 8px;
   border: 2px solid var(--border);
-  background: #fff;
+  background: var(--card);
   cursor: pointer;
   text-align: left;
   font-family: inherit;
   transition: border-color 0.1s, box-shadow 0.1s;
 }
 
-.pattern-card:hover { border-color: #9ca3af; }
+.pattern-card:hover { border-color: var(--pif-line-strong); }
 
 .pattern-card.selected {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px rgb(3 105 161 / .15);
 }
 
 .pattern-card-name {
@@ -1050,7 +1095,7 @@ form select:focus {
 }
 
 .pattern-card.pattern-custom .pattern-card-name::before {
-  background: #9ca3af;
+  background: var(--pif-done);
 }
 
 /* ============================================================
@@ -1115,7 +1160,7 @@ form select:focus {
   border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
-  background: #fff;
+  background: var(--card);
   margin-bottom: 12px;
 }
 
@@ -1126,14 +1171,14 @@ form select:focus {
   flex-direction: column;
   gap: 4px;
   min-height: 220px;
-  background: #fff;
+  background: var(--card);
 }
 
 .week-day:last-child { border-right: none; }
 
-.week-day.week-sun { background: #fef2f2; }
-.week-day.week-sat { background: #eff6ff; }
-.week-day.week-today { background: #fefce8; }
+.week-day.week-sun { background: var(--pif-danger-soft); }
+.week-day.week-sat { background: var(--pif-primary-soft); }
+.week-day.week-today { background: var(--pif-wait-soft); }
 
 .week-day-header {
   text-align: center;
@@ -1143,10 +1188,10 @@ form select:focus {
 }
 
 .week-weekday {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--muted);
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .week-day.week-sun .week-weekday { color: var(--danger); }
@@ -1161,7 +1206,7 @@ form select:focus {
 }
 
 .week-shift {
-  background: #fff;
+  background: var(--card);
   border-left: 4px solid var(--user-color, var(--primary));
   border-top: 1px solid var(--border);
   border-right: 1px solid var(--border);
@@ -1189,14 +1234,14 @@ form select:focus {
 }
 
 .week-shift-time {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   line-height: 1.3;
 }
 
 .week-shift-note {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -1205,8 +1250,8 @@ form select:focus {
 
 .week-empty {
   text-align: center;
-  font-size: 10px;
-  color: #d1d5db;
+  font-size: 11px;
+  color: var(--muted);
   padding: 12px 0;
 }
 
@@ -1218,7 +1263,7 @@ form select:focus {
   padding: 10px 4px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #f9fafb;
+  background: var(--pif-subtle);
   margin-bottom: 6px;
 }
 
@@ -1242,8 +1287,8 @@ form select:focus {
 @media (max-width: 480px) {
   .week-day { min-height: 180px; padding: 4px 2px; }
   .week-shift { padding: 3px 4px; }
-  .week-shift-name { font-size: 10px; }
-  .week-shift-time { font-size: 9px; }
+  .week-shift-name { font-size: 11px; }
+  .week-shift-time { font-size: 11px; }
   .week-date { font-size: 12px; }
 }
 
@@ -1276,7 +1321,7 @@ form select:focus {
   bottom: 0;
   width: 78%;
   max-width: 280px;
-  background: #fff;
+  background: var(--card);
   box-shadow: 2px 0 16px rgba(0, 0, 0, 0.18);
   transform: translateX(-100%);
   transition: transform 0.25s ease;
@@ -1292,38 +1337,41 @@ form select:focus {
 .drawer-header {
   /* Match the app header's safe-area handling so the drawer title isn't
      hidden under the notch / status bar in standalone mode. */
-  padding-top: calc(14px + env(safe-area-inset-top));
-  padding-bottom: 14px;
+  padding-top: calc(8px + env(safe-area-inset-top));
+  padding-bottom: 8px;
   padding-left: calc(18px + env(safe-area-inset-left));
   padding-right: 18px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
-  background: #111827;
-  color: #fff;
-  letter-spacing: 0.5px;
+  background: var(--card);
+  color: var(--text);
+  letter-spacing: 0;
+  border-bottom: 1px solid var(--border);
 }
 
 .drawer-close {
   background: transparent;
   border: none;
-  color: #fff;
+  color: var(--text);
   font-size: 26px;
   line-height: 1;
   cursor: pointer;
-  padding: 0 6px;
-  border-radius: 4px;
+  padding: 0;
+  border-radius: var(--pif-radius);
+  width: var(--pif-tap);
+  height: var(--pif-tap);
 }
 
-.drawer-close:hover { background: rgba(255, 255, 255, 0.15); }
+.drawer-close:hover { background: var(--pif-subtle); }
 
 .drawer-item {
   background: transparent;
   border: none;
   padding: 16px 18px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text);
   cursor: pointer;
@@ -1335,13 +1383,14 @@ form select:focus {
   width: 100%;
   font-family: inherit;
   transition: background 0.1s;
+  min-height: 56px;
 }
 
-.drawer-item:hover { background: #f3f4f6; }
-.drawer-item:active { background: #e5e7eb; }
+.drawer-item:hover { background: var(--pif-subtle); }
+.drawer-item:active { background: var(--pif-done-soft); }
 
 .drawer-item.active {
-  background: #eff6ff;
+  background: var(--pif-primary-soft);
   color: var(--primary);
   border-left: 4px solid var(--primary);
   padding-left: 14px;
@@ -1402,19 +1451,20 @@ form select:focus {
   width: 100%;
   min-width: 0;
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: 16px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
   color: var(--text);
   font-family: inherit;
   box-sizing: border-box;
+  min-height: var(--pif-control);
 }
 
 .tx-input:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px rgb(3 105 161 / .15);
 }
 
 .tx-date-range {
@@ -1435,7 +1485,7 @@ form select:focus {
   .tx-date-range .tx-arrow { display: none; }
 }
 @media (max-width: 480px) {
-  .tx-input { padding: 10px 10px; font-size: 13px; }
+  .tx-input { padding: 10px 10px; }
 }
 
 .tx-arrow {
@@ -1480,7 +1530,7 @@ form select:focus {
   overflow-y: visible;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   -webkit-overflow-scrolling: touch;
   max-width: 100%;
 }
@@ -1514,7 +1564,7 @@ form select:focus {
 }
 
 .tx-table tbody tr:last-child td { border-bottom: none; }
-.tx-table tbody tr:hover td { background: #f8fafc; }
+.tx-table tbody tr:hover td { background: var(--pif-subtle); }
 
 /* 日付列を左に固定 */
 .tx-table th.tx-col-sticky,
@@ -1522,12 +1572,12 @@ form select:focus {
   position: sticky;
   left: 0;
   z-index: 1;
-  background: #fff;
+  background: var(--card);
   font-variant-numeric: tabular-nums;
   box-shadow: 1px 0 0 var(--border);
 }
 .tx-table thead th.tx-col-sticky { z-index: 3; background: var(--bg); }
-.tx-table tbody tr:hover td.tx-col-sticky { background: #f8fafc; }
+.tx-table tbody tr:hover td.tx-col-sticky { background: var(--pif-subtle); }
 
 /* 数値列は右寄せ + 等幅数字で桁を揃える */
 .tx-table .tx-num {
@@ -1549,14 +1599,14 @@ form select:focus {
   background: transparent;
   border: 1px solid var(--border);
   color: var(--danger);
-  font-size: 14px;
+  font-size: 18px;
   line-height: 1;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
+  width: var(--pif-tap);
+  height: var(--pif-tap);
+  border-radius: var(--pif-radius);
   cursor: pointer;
 }
-.tx-row-delete:hover { background: #fee2e2; border-color: var(--danger); }
+.tx-row-delete:hover { background: var(--pif-danger-soft); border-color: var(--danger); }
 
 /* ------------------------------------------------------------
  * ページネーション
@@ -1580,14 +1630,14 @@ form select:focus {
 }
 
 .tx-pager-btn {
-  min-width: 30px;
-  height: 30px;
+  min-width: var(--pif-tap);
+  height: var(--pif-tap);
   padding: 0 8px;
   border: 1px solid var(--border);
-  background: #fff;
+  background: var(--card);
   color: var(--text);
-  border-radius: 6px;
-  font-size: 13px;
+  border-radius: var(--pif-radius);
+  font-size: 15px;
   font-family: inherit;
   cursor: pointer;
 }
@@ -1603,12 +1653,13 @@ form select:focus {
 
 .tx-page-size {
   padding: 5px 8px;
-  font-size: 13px;
+  font-size: 16px;
   font-family: inherit;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  background: #fff;
+  border-radius: var(--pif-radius);
+  background: var(--card);
   color: var(--text);
+  min-height: var(--pif-tap);
 }
 
 .tx-list {
@@ -1622,7 +1673,7 @@ form select:focus {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px 12px;
-  background: #fff;
+  background: var(--card);
   position: relative;
 }
 
@@ -1677,43 +1728,50 @@ form select:focus {
   color: var(--muted);
 }
 
-.tx-card-tag.type-in { background: #dcfce7; color: #166534; }
-.tx-card-tag.type-out { background: #fee2e2; color: #991b1b; }
-.tx-card-tag-paid { background: #dcfce7; color: #166534; }
-.tx-card-tag-unpaid { background: #fef3c7; color: #92400e; }
+.tx-card-tag.type-in { background: var(--pif-ok-soft); color: var(--pif-ok); }
+.tx-card-tag.type-out { background: var(--pif-danger-soft); color: var(--danger-text); }
+.tx-card-tag-paid { background: var(--pif-ok-soft); color: var(--pif-ok); }
+.tx-card-tag-unpaid { background: var(--pif-wait-soft); color: var(--pif-wait-text); }
 
 .tx-card-delete {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 4px;
+  right: 4px;
   background: transparent;
   border: 1px solid var(--border);
   color: var(--danger);
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 5px;
+  padding: 0;
+  border-radius: var(--pif-radius);
   cursor: pointer;
+  min-width: var(--pif-tap);
+  min-height: var(--pif-tap);
 }
 
-.tx-card-delete:hover { background: #fee2e2; }
+.tx-card-delete:hover { background: var(--pif-danger-soft); }
 
 /* マスタカードの編集ボタン (削除ボタンの左隣) */
 .tx-card-edit {
   position: absolute;
-  top: 8px;
-  right: 44px;
+  top: 4px;
+  right: 52px;
   background: transparent;
   border: 1px solid var(--border);
   color: var(--primary);
   font-size: 12px;
   font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 5px;
+  padding: 0;
+  border-radius: var(--pif-radius);
   cursor: pointer;
+  min-width: var(--pif-tap);
+  min-height: var(--pif-tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.tx-card-edit:hover { background: #dbeafe; }
+.tx-card-edit:hover { background: var(--pif-primary-soft); }
 
 /* 勤怠集計: 明細の従業員セル (名前 + 役職/店舗/単価のサブ行) */
 /* 数値3列と併せて横スクロール無しで収まるよう、余白を詰めて
@@ -1741,9 +1799,9 @@ form select:focus {
 
 /* 勤怠集計: 単価未設定の警告バナー */
 .att-norate-banner {
-  background: #fef3c7;
-  border: 1px solid #f59e0b;
-  color: #92400e;
+  background: var(--pif-wait-soft);
+  border: 1px solid var(--pif-wait);
+  color: var(--pif-wait-text);
   border-radius: 8px;
   padding: 10px 12px;
   font-size: 13px;
@@ -1759,10 +1817,11 @@ form select:focus {
 }
 
 .tx-card-actions .btn-sm {
-  font-size: 12px;
-  padding: 4px 10px;
-  min-height: 0;
+  font-size: 14px;
+  padding: 0 12px;
+  min-height: var(--pif-tap);
   width: auto;
+  min-width: var(--pif-tap);
 }
 
 .tx-empty {
@@ -1774,9 +1833,9 @@ form select:focus {
 
 /* Petty banner + summary */
 .petty-banner {
-  background: #ecfdf5;
-  border: 1px solid #86efac;
-  color: #065f46;
+  background: var(--pif-ok-soft);
+  border: 1px solid var(--pif-ok);
+  color: var(--pif-ok);
   border-radius: 8px;
   padding: 10px 12px;
   font-size: 12px;
@@ -1804,7 +1863,7 @@ form select:focus {
 }
 
 .petty-total.in { color: var(--success); }
-.petty-total.out { color: var(--danger); }
+.petty-total.out { color: var(--danger-text); }
 
 /* Modal: wider variant for purchase form */
 .modal-card-wide { max-width: 560px; }
@@ -1855,7 +1914,7 @@ form select:focus {
 
 .type-toggle-btn {
   padding: 10px;
-  background: #fff;
+  background: var(--card);
   border: none;
   font-family: inherit;
   font-size: 14px;
@@ -1911,7 +1970,7 @@ form select:focus {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px 12px 10px;
-  background: #fafbfc;
+  background: var(--pif-subtle);
   position: relative;
 }
 
@@ -1927,7 +1986,7 @@ form select:focus {
   margin: 8px 0 4px;
   padding: 8px 10px;
   border-radius: 8px;
-  background: #eff6ff;
+  background: var(--pif-primary-soft);
   font-size: 13px;
   color: var(--text);
   display: flex;
@@ -1960,7 +2019,7 @@ form select:focus {
   font-size: 13px;
   font-weight: 700;
   color: var(--primary);
-  background: #eff6ff;
+  background: var(--pif-primary-soft);
   padding: 2px 10px;
   border-radius: 999px;
 }
@@ -1971,14 +2030,14 @@ form select:focus {
   color: var(--danger);
   font-size: 16px;
   font-weight: 700;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
+  width: var(--pif-tap);
+  height: var(--pif-tap);
+  border-radius: var(--pif-radius);
   cursor: pointer;
   line-height: 1;
 }
 
-.batch-item-remove:hover { background: #fee2e2; }
+.batch-item-remove:hover { background: var(--pif-danger-soft); }
 .batch-item-remove:disabled {
   opacity: 0.35;
   cursor: not-allowed;
@@ -1997,7 +2056,7 @@ form select:focus {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px 12px;
-  background: #fff;
+  background: var(--card);
   position: relative;
   margin-bottom: 8px;
 }
@@ -2029,10 +2088,10 @@ form select:focus {
   font-weight: 700;
 }
 
-.att-type-clock_in    { background: #dcfce7; color: #166534; }
-.att-type-clock_out   { background: #fee2e2; color: #991b1b; }
-.att-type-break_start { background: #fef3c7; color: #92400e; }
-.att-type-break_end   { background: #ddd6fe; color: #5b21b6; }
+.att-type-clock_in    { background: var(--pif-ok-soft); color: var(--pif-ok); }
+.att-type-clock_out   { background: var(--pif-danger-soft); color: var(--danger-text); }
+.att-type-break_start { background: var(--pif-wait-soft); color: var(--pif-wait-text); }
+.att-type-break_end   { background: var(--pif-wait-soft); color: var(--pif-wait-text); }
 
 .att-card-actions {
   display: flex;
@@ -2041,10 +2100,11 @@ form select:focus {
 }
 
 .att-card-actions .btn-sm {
-  font-size: 12px;
-  padding: 4px 12px;
-  min-height: 0;
+  font-size: 14px;
+  padding: 0 12px;
+  min-height: var(--pif-tap);
   width: auto;
+  min-width: var(--pif-tap);
 }
 
 /* ── 勤怠カレンダー(月間ビュー) ── */
@@ -2082,8 +2142,8 @@ form select:focus {
 }
 
 .att-summary-cell {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
+  background: var(--pif-primary-soft);
+  border: 1px solid var(--pif-line);
   border-radius: 10px;
   padding: 10px 12px;
   text-align: center;
@@ -2099,7 +2159,7 @@ form select:focus {
 .att-summary-value {
   font-size: 22px;
   font-weight: 800;
-  color: #1e40af;
+  color: var(--pif-primary-dark);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2109,7 +2169,7 @@ form select:focus {
 }
 
 .att-calendar .cal-day:hover:not(.cal-other-month) {
-  background: #f3f4f6;
+  background: var(--pif-subtle);
 }
 
 .att-day-chips {
@@ -2117,7 +2177,7 @@ form select:focus {
   flex-direction: column;
   gap: 2px;
   margin-top: 2px;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.2;
 }
 
@@ -2130,12 +2190,12 @@ form select:focus {
   text-overflow: ellipsis;
 }
 
-.att-day-chip.in        { background: #dcfce7; color: #166534; }
-.att-day-chip.out       { background: #fee2e2; color: #991b1b; }
-.att-day-chip.brk       { background: #fef3c7; color: #92400e; }
-.att-day-chip.count     { background: #dbeafe; color: #1e40af; font-size: 12px; text-align: center; }
-.att-day-chip.count-sub { background: transparent; color: var(--muted); font-size: 10px; text-align: center; }
-.att-day-chip.warn      { background: #fef3c7; color: #92400e; font-size: 9px; }
+.att-day-chip.in        { background: var(--pif-ok-soft); color: var(--pif-ok); }
+.att-day-chip.out       { background: var(--pif-danger-soft); color: var(--danger-text); }
+.att-day-chip.brk       { background: var(--pif-wait-soft); color: var(--pif-wait-text); }
+.att-day-chip.count     { background: var(--pif-primary-soft); color: var(--pif-primary-dark); font-size: 12px; text-align: center; }
+.att-day-chip.count-sub { background: transparent; color: var(--muted); font-size: 11px; text-align: center; }
+.att-day-chip.warn      { background: var(--pif-wait-soft); color: var(--pif-wait-text); font-size: 11px; }
 
 /* ── 日詳細モーダル内の打刻リスト ── */
 .att-day-punches {
@@ -2154,7 +2214,7 @@ form select:focus {
   padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
 }
 
 .att-day-punch-info {
@@ -2184,9 +2244,10 @@ form select:focus {
 
 .att-day-punch-actions .btn-sm {
   font-size: 14px;
-  padding: 4px 8px;
-  min-height: 0;
+  padding: 0 12px;
+  min-height: var(--pif-tap);
   width: auto;
+  min-width: var(--pif-tap);
 }
 
 textarea {
@@ -2203,7 +2264,7 @@ textarea {
 textarea:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px rgb(3 105 161 / .15);
 }
 
 @media (min-width: 900px) {
@@ -2269,7 +2330,7 @@ textarea:focus {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 12px;
-  background: #fff;
+  background: var(--card);
   position: relative;
 }
 
@@ -2301,7 +2362,7 @@ textarea:focus {
  * Stocktake (棚卸)
  * ============================================================ */
 .stk-summary-bar {
-  background: #f9fafb;
+  background: var(--pif-subtle);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 12px 14px;
@@ -2332,20 +2393,20 @@ textarea:focus {
 .stk-totals-thead,
 .stk-totals-trow {
   display: grid;
-  grid-template-columns: minmax(64px, auto) repeat(3, 1fr);
+  grid-template-columns: minmax(56px, auto) repeat(3, minmax(0, 1fr));
   gap: 6px;
   align-items: center;
   padding: 8px 4px;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--pif-line);
 }
 
 .stk-totals-thead {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  background: #f9fafb;
+  text-transform: none;
+  letter-spacing: 0;
+  background: var(--pif-subtle);
   border-bottom: 1px solid var(--border);
 }
 
@@ -2364,6 +2425,7 @@ textarea:focus {
   font-variant-numeric: tabular-nums;
   text-align: right;
   color: var(--text);
+  min-width: 0;
 }
 
 .stk-totals-cell.muted { color: var(--muted); font-weight: 600; }
@@ -2371,13 +2433,21 @@ textarea:focus {
 .stk-totals-cell.down { color: var(--danger); }
 
 .stk-totals-trow-total {
-  background: #f9fafb;
+  background: var(--pif-subtle);
   border-bottom: none;
 }
 
 .stk-totals-trow-total .stk-totals-rowlabel,
 .stk-totals-trow-total .stk-totals-cell {
   font-size: 14px;
+}
+
+/* スマホ: 金額と単位の間で折り返して 3 列に収める */
+@media (max-width: 480px) {
+  .stk-totals-thead,
+  .stk-totals-trow { gap: 4px; padding: 8px 0; }
+  .stk-totals-cell,
+  .stk-totals-trow-total .stk-totals-cell { font-size: 12px; }
 }
 
 @media (max-width: 380px) {
@@ -2387,7 +2457,7 @@ textarea:focus {
     gap: 4px;
   }
   .stk-totals-cell { font-size: 12px; }
-  .stk-totals-thead { font-size: 9px; }
+  .stk-totals-thead { font-size: 11px; }
 }
 
 .stk-totals-label {
@@ -2417,14 +2487,14 @@ textarea:focus {
 .stk-location-card {
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 12px 14px;
-  background: #fff;
+  padding: 12px 48px 12px 14px;
+  background: var(--card);
   cursor: pointer;
   transition: background 0.1s, transform 0.05s;
   position: relative;
 }
 
-.stk-location-card:hover { background: #f9fafb; }
+.stk-location-card:hover { background: var(--pif-subtle); }
 .stk-location-card:active { transform: scale(0.99); }
 
 .stk-loc-row1 {
@@ -2460,30 +2530,32 @@ textarea:focus {
 
 .stk-loc-status-pill {
   display: inline-block;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   padding: 1px 7px;
   border-radius: 999px;
 }
 
-.stk-loc-status-pill.done { background: #dcfce7; color: #166534; }
-.stk-loc-status-pill.todo { background: #fef3c7; color: #92400e; }
+.stk-loc-status-pill.done { background: var(--pif-ok-soft); color: var(--pif-ok); }
+.stk-loc-status-pill.todo { background: var(--pif-wait-soft); color: var(--pif-wait-text); }
 
 .stk-loc-delete-btn {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 0;
+  right: 0;
   background: transparent;
   border: none;
   color: var(--muted);
   font-size: 18px;
-  padding: 2px 8px;
+  padding: 0;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: var(--pif-radius);
   line-height: 1;
+  width: var(--pif-tap);
+  height: var(--pif-tap);
 }
 
-.stk-loc-delete-btn:hover { background: #fee2e2; color: var(--danger); }
+.stk-loc-delete-btn:hover { background: var(--pif-danger-soft); color: var(--danger); }
 
 /* Editor view */
 .stk-editor-header {
@@ -2538,7 +2610,7 @@ textarea:focus {
 .stk-entry-row {
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
   padding: 10px 12px;
   position: relative;
 }
@@ -2564,16 +2636,16 @@ textarea:focus {
 
 .stk-entry-tag {
   display: inline-block;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 4px;
-  background: #f3f4f6;
+  background: var(--pif-subtle);
   color: var(--muted);
 }
 
-.stk-entry-tag.food { background: #fef3c7; color: #92400e; }
-.stk-entry-tag.drink { background: #dbeafe; color: #1e40af; }
+.stk-entry-tag.food { background: var(--pif-wait-soft); color: var(--pif-wait-text); }
+.stk-entry-tag.drink { background: var(--pif-primary-soft); color: var(--pif-primary-dark); }
 
 .stk-entry-input-row {
   display: grid;
@@ -2589,16 +2661,17 @@ textarea:focus {
   font-size: 18px;
   font-weight: 700;
   text-align: right;
-  border: 1.5px solid var(--border);
-  border-radius: 6px;
+  border: 1px solid var(--pif-line-strong);
+  border-radius: var(--pif-radius);
   font-variant-numeric: tabular-nums;
   font-family: inherit;
+  min-height: var(--pif-control);
 }
 
 .stk-qty-input:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  box-shadow: 0 0 0 3px rgb(3 105 161 / .15);
 }
 
 .stk-entry-unit {
@@ -2618,26 +2691,28 @@ textarea:focus {
 
 .stk-entry-delete {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 0;
+  right: 0;
   background: transparent;
   border: none;
   color: var(--muted);
   font-size: 18px;
-  padding: 2px 8px;
+  padding: 0;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: var(--pif-radius);
   line-height: 1;
+  width: var(--pif-tap);
+  height: var(--pif-tap);
 }
 
-.stk-entry-delete:hover { background: #fee2e2; color: var(--danger); }
+.stk-entry-delete:hover { background: var(--pif-danger-soft); color: var(--danger); }
 
 .stk-editor-summary {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   padding: 12px 14px;
-  background: #111827;
+  background: var(--pif-nav-active);
   color: #fff;
   border-radius: 8px;
   font-size: 13px;
@@ -2671,7 +2746,7 @@ textarea:focus {
 }
 
 .stk-suggestion-row:last-child { border-bottom: none; }
-.stk-suggestion-row:hover { background: #f9fafb; }
+.stk-suggestion-row:hover { background: var(--pif-subtle); }
 
 .stk-suggestion-info { min-width: 0; }
 .stk-suggestion-name {
@@ -2733,9 +2808,9 @@ textarea:focus {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  color: #1e40af;
+  background: var(--pif-primary-soft);
+  border: 1px solid var(--pif-line);
+  color: var(--pif-primary-dark);
   border-radius: 8px;
   padding: 10px 14px;
   font-size: 12px;
@@ -2812,17 +2887,17 @@ textarea:focus {
 }
 
 .dash-date-range .btn-sm {
-  font-size: 12px;
-  padding: 4px 10px;
-  min-height: 0;
+  font-size: 14px;
+  padding: 0 12px;
+  min-height: var(--pif-tap);
   width: auto;
 }
 
 .dash-range-banner {
   grid-column: 1 / -1;
-  background: #eff6ff;
-  color: #1e40af;
-  border: 1px solid #bfdbfe;
+  background: var(--pif-primary-soft);
+  color: var(--pif-primary-dark);
+  border: 1px solid var(--pif-line);
   border-radius: 8px;
   padding: 8px 12px;
   font-size: 13px;
@@ -2866,7 +2941,7 @@ textarea:focus {
   overflow-wrap: anywhere;
 }
 
-.dash-total-sales-value.positive { color: var(--success, #16a34a); }
+.dash-total-sales-value.positive { color: var(--success, var(--pif-ok)); }
 
 .dash-actions {
   display: grid;
@@ -2897,7 +2972,7 @@ textarea:focus {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 18px 20px 16px;
-  background: #fff;
+  background: var(--card);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
@@ -2956,7 +3031,7 @@ textarea:focus {
   font-size: 11px;
   font-weight: 700;
   color: var(--muted);
-  background: #f3f4f6;
+  background: var(--pif-subtle);
   padding: 2px 8px;
   border-radius: 4px;
 }
@@ -2964,7 +3039,7 @@ textarea:focus {
 .dash-progress {
   width: 100%;
   height: 8px;
-  background: #e5e7eb;
+  background: var(--pif-done-soft);
   border-radius: 4px;
   overflow: hidden;
   margin: 10px 0 8px;
@@ -2989,7 +3064,7 @@ textarea:focus {
   padding: 8px 0;
 }
 
-.dash-row + .dash-row { border-top: 1px solid #f3f4f6; }
+.dash-row + .dash-row { border-top: 1px solid var(--pif-line); }
 
 .dash-row-label {
   color: var(--muted);
@@ -3036,7 +3111,7 @@ textarea:focus {
   font-size: 13px;
   font-weight: 700;
   color: var(--muted);
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.5px;
   margin: 18px 0 10px;
 }
@@ -3094,8 +3169,8 @@ main:has(#transactionScreen.active) {
 
 /* 勤怠管理画面の上部に出る退勤忘れバナー */
 .att-unclosed-banner {
-  border: 1px solid #fca5a5;
-  background: #fef2f2;
+  border: 1px solid var(--pif-danger);
+  background: var(--pif-danger-soft);
   border-radius: 10px;
   padding: 12px 14px;
   margin-bottom: 14px;
@@ -3104,7 +3179,7 @@ main:has(#transactionScreen.active) {
 .att-unclosed-title {
   font-size: 14px;
   font-weight: 700;
-  color: #991b1b;
+  color: var(--danger-text);
   margin-bottom: 8px;
 }
 
@@ -3113,8 +3188,8 @@ main:has(#transactionScreen.active) {
   display: block;
   width: 100%;
   text-align: left;
-  background: #fff;
-  border: 1px solid #fecaca;
+  background: var(--card);
+  border: 1px solid var(--pif-danger);
   border-radius: 8px;
   padding: 8px 10px;
   margin-bottom: 6px;
@@ -3123,11 +3198,11 @@ main:has(#transactionScreen.active) {
   color: var(--text);
   cursor: pointer;
 }
-.att-unclosed-row:hover { border-color: var(--danger); background: #fff1f2; }
+.att-unclosed-row:hover { border-color: var(--danger); background: var(--pif-danger-soft); }
 
 .att-unclosed-hint {
   font-size: 12px;
-  color: #991b1b;
+  color: var(--danger-text);
   margin-top: 4px;
 }
 
@@ -3152,7 +3227,7 @@ main:has(#transactionScreen.active) {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px 14px;
-  background: #fff;
+  background: var(--card);
 }
 
 .att-sum-card-store {
@@ -3189,7 +3264,7 @@ main:has(#transactionScreen.active) {
 /* ── スマホ幅の最適化 ── */
 @media (max-width: 480px) {
   .att-calendar .cal-day { min-height: 62px; padding: 3px 2px 2px; }
-  .att-day-chips { font-size: 9px; gap: 1px; }
+  .att-day-chips { font-size: 11px; gap: 1px; }
   .att-day-chip { padding: 1px 2px; text-align: center; }
   /* 接頭語 (出/Vào 等) は隠し、チップの色で種別を示す */
   .att-day-chip .chip-prefix { display: none; }
@@ -3237,7 +3312,7 @@ main:has(#tab-shiftGrid.active) {
   font-size: 11px;
   font-weight: 700;
   padding: 2px 8px;
-  border-radius: 10px;
+  border-radius: 4px;
   white-space: nowrap;
 }
 
@@ -3246,14 +3321,14 @@ main:has(#tab-shiftGrid.active) {
   max-height: 72vh;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   -webkit-overflow-scrolling: touch;
 }
 
 .sg-table {
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 11px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -3264,9 +3339,9 @@ main:has(#tab-shiftGrid.active) {
   padding: 3px 4px;
   text-align: center;
   vertical-align: top;
-  background: #fff;
-  min-width: 68px;
-  max-width: 92px;
+  background: var(--card);
+  min-width: 84px;
+  max-width: 110px;
 }
 
 .sg-table thead th {
@@ -3278,12 +3353,12 @@ main:has(#tab-shiftGrid.active) {
   color: var(--muted);
 }
 
-.sg-table thead th.sg-sun { color: var(--danger); }
+.sg-table thead th.sg-sun { color: var(--danger-text); }
 .sg-table thead th.sg-sat { color: var(--primary); }
 
 .sg-wd {
   display: block;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--muted);
 }
@@ -3292,7 +3367,7 @@ main:has(#tab-shiftGrid.active) {
   position: sticky;
   left: 0;
   z-index: 2;
-  background: #fff;
+  background: var(--card);
   text-align: left !important;
   min-width: 96px;
   max-width: 130px;
@@ -3302,14 +3377,17 @@ main:has(#tab-shiftGrid.active) {
 }
 
 .sg-table thead th.sg-sticky-col { z-index: 4; background: var(--bg); }
-
-.sg-sum-row td {
-  background: #fffbeb; /* 参考画像のサマリー帯に合わせた淡黄色 */
-  font-weight: 600;
-  color: #92400e;
+@media (min-width: 600px) {
+  .sg-table .sg-sticky-col { min-width: 160px; max-width: 200px; }
 }
 
-.sg-sum-row td.sg-sticky-col { background: #fffbeb; color: #92400e; }
+.sg-sum-row td {
+  background: var(--pif-subtle);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sg-sum-row td.sg-sticky-col { background: var(--pif-subtle); color: var(--text); }
 
 .sg-total-col {
   position: sticky;
@@ -3322,18 +3400,18 @@ main:has(#tab-shiftGrid.active) {
 
 .sg-table thead th.sg-total-col { z-index: 4; }
 
-.sg-cell { cursor: pointer; height: 34px; }
-.sg-cell:hover { background: #eff6ff; }
-.sg-cell.sg-sun { background: #fff7f7; }
-.sg-cell.sg-sat { background: #f6faff; }
-td.sg-today, th.sg-today { background: #fefce8 !important; }
+.sg-cell { cursor: pointer; height: 44px; }
+.sg-cell:hover { background: var(--pif-primary-soft); }
+.sg-cell.sg-sun,
+.sg-cell.sg-sat { background: var(--pif-subtle); }
+td.sg-today, th.sg-today { background: var(--pif-wait-soft) !important; }
 
 .sg-chip {
   display: block;
   border-radius: 4px;
-  background: #e5e7eb;
+  background: var(--pif-done-soft);
   color: var(--text);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   padding: 1px 3px;
   margin: 1px 0;
@@ -3343,6 +3421,19 @@ td.sg-today, th.sg-today { background: #fefce8 !important; }
 .sg-chip-pattern { color: #fff; }
 
 /* モーダル */
+#sgStart,
+#sgEnd {
+  width: 100%;
+  min-height: var(--pif-control);
+  padding: 0 10px;
+  font-size: 16px;
+  font-family: inherit;
+  border: 1px solid var(--pif-line-strong);
+  border-radius: var(--pif-radius);
+  background: var(--card);
+  color: var(--text);
+  margin-bottom: 10px;
+}
 .sg-modal-shifts { margin-bottom: 4px; }
 
 .sg-modal-shift-row {
@@ -3364,14 +3455,16 @@ td.sg-today, th.sg-today { background: #fefce8 !important; }
   background: transparent;
   border: 1px solid var(--border);
   color: var(--danger);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 0 14px;
+  border-radius: var(--pif-radius);
   cursor: pointer;
+  min-height: var(--pif-tap);
+  min-width: var(--pif-tap);
 }
 
-.sg-del-btn:hover { background: #fee2e2; }
+.sg-del-btn:hover { background: var(--pif-danger-soft); }
 
 .sg-pattern-btns {
   display: grid;
@@ -3386,15 +3479,18 @@ td.sg-today, th.sg-today { background: #fefce8 !important; }
   gap: 8px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
   padding: 9px 12px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
   text-align: left;
+  min-height: var(--pif-control);
+  font-family: inherit;
+  color: var(--text);
 }
 
-.sg-pattern-btn:hover { background: #f8fafc; }
+.sg-pattern-btn:hover { background: var(--pif-subtle); }
 
 .sg-dot {
   width: 10px;
@@ -3411,9 +3507,9 @@ td.sg-today, th.sg-today { background: #fefce8 !important; }
 }
 
 @media (max-width: 480px) {
-  .sg-table th, .sg-table td { min-width: 56px; padding: 2px 3px; }
-  .sg-sticky-col { min-width: 78px; max-width: 96px; font-size: 10px; }
-  .sg-chip { font-size: 9px; }
+  .sg-table th, .sg-table td { min-width: 76px; padding: 2px 3px; }
+  .sg-sticky-col { min-width: 104px; max-width: 112px; font-size: 12px; }
+  .sg-chip { font-size: 11px; }
 }
 
 
@@ -3426,17 +3522,17 @@ td.sg-today, th.sg-today { background: #fefce8 !important; }
 
 .sg-budget-row td,
 .sg-budget-row td.sg-sticky-col {
-  background: #eff6ff;
-  color: #1e40af;
+  background: var(--pif-subtle);
+  color: var(--primary);
 }
 
-.sg-diff-over { color: #b91c1c !important; }
-.sg-diff-under { color: #1d4ed8 !important; }
+.sg-diff-over { color: var(--danger-text) !important; }
+.sg-diff-under { color: var(--pif-primary-dark) !important; }
 
 /* ポジション別行 */
 .sg-pos-row-line td,
 .sg-pos-row-line td.sg-sticky-col {
-  background: #fffdf5;
+  background: var(--card);
   color: var(--text);
   font-weight: 500;
 }
@@ -3480,7 +3576,7 @@ td.sg-today, th.sg-today { background: #fefce8 !important; }
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 2px;
-  background: #fff;
+  background: var(--card);
   cursor: pointer;
 }
 
@@ -3527,9 +3623,9 @@ input[type="time"]::-webkit-date-and-time-value {
 
 /* 仕入れモーダル: 原材料名の入力ルール注意バナー (2026-09-10 運用変更) */
 .name-rule-banner {
-  background: #fef3c7;
-  border: 1px solid #f59e0b;
-  color: #92400e;
+  background: var(--pif-wait-soft);
+  border: 1px solid var(--pif-wait);
+  color: var(--pif-wait-text);
   border-radius: 8px;
   padding: 10px 12px;
   font-size: 13px;
@@ -3564,5 +3660,18 @@ input[type="time"]::-webkit-date-and-time-value {
 }
 
 /* シフト表: 予約台帳の予約組数・人数行 */
-.sg-sum-row.sg-resv-row td { background: #eef6ff; }
-.sg-sum-row.sg-resv-row td.sg-resv-upcoming { color: #1d4ed8; font-weight: 600; }
+.sg-sum-row.sg-resv-row td { background: var(--pif-subtle); }
+.sg-sum-row.sg-resv-row td.sg-resv-upcoming { color: var(--pif-primary-dark); font-weight: 600; }
+
+/* 勤怠の修正: 削除は保存から離す */
+#attEditForm { display: flex; flex-direction: column; }
+#attEditDelete {
+  order: 9;
+  margin-top: 28px;
+  background: var(--card);
+  color: var(--danger-text);
+  border: 1px solid var(--pif-line-strong);
+}
+#editOtherLaborBtn { min-height: var(--pif-tap); min-width: var(--pif-tap); }
+.dash-card .btn-sm,
+.dash-content .btn-sm { min-height: var(--pif-tap); font-size: 14px; }

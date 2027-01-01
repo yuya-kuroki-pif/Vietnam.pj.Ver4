@@ -13,10 +13,11 @@
 //   3. 古いキャッシュは activate 時に削除
 //   4. ユーザーは「ハードリロードや キャッシュ削除」をしなくても自然に最新版に切り替わる
 
-const CACHE_NAME = "kintai-v51";
+const CACHE_NAME = "kintai-v55";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
+  "./pif-ui.css",
   "./styles.css",
   "./app.js",
   "./manifest.json",
